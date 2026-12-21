@@ -1,0 +1,40 @@
+classDiagram
+direction LR
+class SmartSearchService {
+  <<Context - 24 satır, CC 2>>
+  -strategies : List~ProductSearchStrategy~
+  +search(query) SmartSearchResponse
+}
+class ProductSearchStrategy {
+  <<interface>>
+  +search(req : SearchRequest) Optional~SearchResult~
+}
+class AiSearchStrategy {
+  <<Order 1>>
+  -ai : AiAssistant
+}
+class KeywordSearchStrategy {
+  <<Order 2>>
+  "eş anlamlılar, ağırlıklı puan"
+}
+class QueryAnalyzer {
+  <<utility>>
+  +parseBudget(text)$ Optional~BigDecimal~
+  +keywords(text)$ Map
+  +words(text)$ List~String~
+}
+class SearchRequest {
+  <<record>>
+  text; budget; catalog
+}
+class SearchResult {
+  <<record>>
+  mode; summary; items
+}
+SmartSearchService o--> "*" ProductSearchStrategy
+ProductSearchStrategy <|.. AiSearchStrategy
+ProductSearchStrategy <|.. KeywordSearchStrategy
+SmartSearchService ..> QueryAnalyzer
+KeywordSearchStrategy ..> QueryAnalyzer
+ProductSearchStrategy ..> SearchRequest
+ProductSearchStrategy ..> SearchResult

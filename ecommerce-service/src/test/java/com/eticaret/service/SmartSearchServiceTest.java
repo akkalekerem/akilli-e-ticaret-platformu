@@ -6,6 +6,9 @@ import com.eticaret.ai.LlmClient;
 import com.eticaret.domain.Product;
 import com.eticaret.dto.SmartSearchResponse;
 import com.eticaret.dto.SmartSearchResponse.Hit;
+import com.eticaret.pattern.search.AiSearchStrategy;
+import com.eticaret.pattern.search.KeywordSearchStrategy;
+import com.eticaret.pattern.search.QueryAnalyzer;
 import com.eticaret.repository.ProductRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -34,16 +37,17 @@ class SmartSearchServiceTest {
     static SmartSearchService service(LlmClient client) {
         ProductRepository repo = Mockito.mock(ProductRepository.class);
         Mockito.when(repo.findAll()).thenReturn(CATALOG);
-        return new SmartSearchService(repo, new AiAssistant(client, new ObjectMapper()));
+        AiAssistant ai = new AiAssistant(client, new ObjectMapper());
+        return new SmartSearchService(repo, List.of(new AiSearchStrategy(ai), new KeywordSearchStrategy()), ai);
     }
 
     @Test
     void parsesBudgetsWrittenInDifferentWays() {
-        assertThat(SmartSearchService.parseBudget("20 bine kadar")).contains(new BigDecimal("20000"));
-        assertThat(SmartSearchService.parseBudget("20 bin TL'ye kadar")).contains(new BigDecimal("20000"));
-        assertThat(SmartSearchService.parseBudget("en fazla 15.000 TL")).contains(new BigDecimal("15000"));
-        assertThat(SmartSearchService.parseBudget("3000 liralık kulaklık")).contains(new BigDecimal("3000"));
-        assertThat(SmartSearchService.parseBudget("512 GB SSD'li 14 inç laptop")).isEmpty();
+        assertThat(QueryAnalyzer.parseBudget("20 bine kadar")).contains(new BigDecimal("20000"));
+        assertThat(QueryAnalyzer.parseBudget("20 bin TL'ye kadar")).contains(new BigDecimal("20000"));
+        assertThat(QueryAnalyzer.parseBudget("en fazla 15.000 TL")).contains(new BigDecimal("15000"));
+        assertThat(QueryAnalyzer.parseBudget("3000 liralık kulaklık")).contains(new BigDecimal("3000"));
+        assertThat(QueryAnalyzer.parseBudget("512 GB SSD'li 14 inç laptop")).isEmpty();
     }
 
     @Test

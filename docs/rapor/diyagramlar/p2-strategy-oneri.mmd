@@ -1,0 +1,36 @@
+classDiagram
+direction LR
+class RecommendationService {
+  <<Context>>
+  +recommend(productId, type, limit, useAi)
+}
+class RecommendationStrategyFactory {
+  <<Simple Factory>>
+  +create(type : RecommendationType) RecommendationStrategy
+}
+class RecommendationStrategy {
+  <<interface>>
+  +type() RecommendationType
+  +recommend(ctx : RecommendationContext) List~Product~
+  +reasonFor(ctx, product) Optional~String~
+}
+class SameCategoryStrategy
+class PopularProductsStrategy
+class FrequentlyBoughtTogetherStrategy
+class LlmRecommendationStrategy {
+  -ai : AiAssistant
+  -cache : Map
+  +recommend(ctx) List~Product~
+  +reasonFor(ctx, product) Optional~String~
+}
+class AiAssistant {
+  <<Facade>>
+}
+RecommendationService --> RecommendationStrategyFactory
+RecommendationService ..> RecommendationStrategy
+RecommendationStrategyFactory o--> "*" RecommendationStrategy
+RecommendationStrategy <|.. SameCategoryStrategy
+RecommendationStrategy <|.. PopularProductsStrategy
+RecommendationStrategy <|.. FrequentlyBoughtTogetherStrategy
+RecommendationStrategy <|.. LlmRecommendationStrategy
+LlmRecommendationStrategy --> AiAssistant

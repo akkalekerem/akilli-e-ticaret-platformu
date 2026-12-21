@@ -1,0 +1,33 @@
+classDiagram
+direction LR
+class JpaRepository~T,ID~ {
+  <<interface - Spring Data>>
+  +findById(id) Optional~T~
+  +findAll() List~T~
+  +save(entity) T
+}
+class ProductRepository {
+  <<interface>>
+  +findByCategoryIgnoreCase(c) List~Product~
+  +findByNameContainingIgnoreCase(n) List~Product~
+}
+class OrderRepository {
+  <<interface>>
+  +findByCustomerIdOrderByCreatedAtDesc(id) List~Order~
+}
+class OrderItemRepository {
+  <<interface>>
+  +findBestSellingProductIds(...) List~Long~
+  +findProductIdsBoughtTogether(...) List~Long~
+}
+class ProductService
+class OrderService
+class SimpleJpaRepository {
+  <<çalışma anında Spring üretir>>
+}
+JpaRepository <|-- ProductRepository
+JpaRepository <|-- OrderRepository
+JpaRepository <|-- OrderItemRepository
+JpaRepository <|.. SimpleJpaRepository
+ProductService --> ProductRepository
+OrderService --> OrderRepository

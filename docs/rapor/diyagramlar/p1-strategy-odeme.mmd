@@ -1,0 +1,41 @@
+classDiagram
+direction LR
+class OrderService {
+  <<Context / Client>>
+  +payOrder(orderId, method) OrderResponse
+}
+class PaymentStrategyFactory {
+  <<Simple Factory>>
+  -strategies : EnumMap~PaymentMethod,PaymentStrategy~
+  +PaymentStrategyFactory(all : List~PaymentStrategy~)
+  +create(method : PaymentMethod) PaymentStrategy
+}
+class PaymentStrategy {
+  <<interface>>
+  +method() PaymentMethod
+  +pay(amount : BigDecimal) PaymentResult
+}
+class CreditCardPayment {
+  ~LIMIT = 50000
+  +method() PaymentMethod
+  +pay(amount) PaymentResult
+}
+class PayPalPayment {
+  +method() PaymentMethod
+  +pay(amount) PaymentResult  "+%2 komisyon"
+}
+class BankTransferPayment {
+  +method() PaymentMethod
+  +pay(amount) PaymentResult  "%3 indirim"
+}
+class PaymentResult {
+  <<record>>
+  success; transactionId; amountCharged; message
+}
+OrderService --> PaymentStrategyFactory : create(method)
+OrderService ..> PaymentStrategy : pay(total)
+PaymentStrategyFactory o--> "*" PaymentStrategy
+PaymentStrategy <|.. CreditCardPayment
+PaymentStrategy <|.. PayPalPayment
+PaymentStrategy <|.. BankTransferPayment
+PaymentStrategy ..> PaymentResult

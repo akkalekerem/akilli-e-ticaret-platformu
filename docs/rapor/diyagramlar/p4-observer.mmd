@@ -1,0 +1,30 @@
+classDiagram
+direction LR
+class OrderService {
+  <<Client>>
+}
+class OrderEventPublisher {
+  <<Subject>>
+  -observers : CopyOnWriteArrayList~OrderObserver~
+  +subscribe(o : OrderObserver)
+  +unsubscribe(o : OrderObserver)
+  +publish(event : OrderEvent)
+}
+class OrderObserver {
+  <<interface>>
+  +onOrderEvent(event : OrderEvent)
+}
+class StockObserver { +onOrderEvent(event) "iptalde stok iadesi" }
+class NotificationObserver { +onOrderEvent(event) "bildirim kaydı" }
+class InvoiceObserver { +onOrderEvent(event) "ödemede fatura" }
+class OrderEvent {
+  <<record>>
+  type : OrderEventType
+  order : Order
+}
+OrderService --> OrderEventPublisher : publish()
+OrderEventPublisher o--> "*" OrderObserver
+OrderObserver <|.. StockObserver
+OrderObserver <|.. NotificationObserver
+OrderObserver <|.. InvoiceObserver
+OrderEventPublisher ..> OrderEvent

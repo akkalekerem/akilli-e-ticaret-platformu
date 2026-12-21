@@ -1,0 +1,44 @@
+classDiagram
+direction LR
+class Order {
+  <<Context>>
+  -status : OrderStatus
+  +getState() OrderState
+  +canPerform(action) boolean
+  +transitionTo(next : OrderState)
+  +pay(method, txId, amount)
+  +ship()
+  +deliver()
+  +cancel()
+}
+class OrderState {
+  <<interface>>
+  +status() OrderStatus
+  +allowedActions() List~String~
+  +pay(order) "default: hata"
+  +ship(order) "default: hata"
+  +deliver(order) "default: hata"
+  +cancel(order) "default: hata"
+}
+class OrderStates {
+  <<final>>
+  +PENDING_PAYMENT : OrderState$
+  +PAID : OrderState$
+  +SHIPPED : OrderState$
+  +DELIVERED : OrderState$
+  +CANCELLED : OrderState$
+  +of(status)$ OrderState
+}
+class PendingPaymentState { +pay(order) +cancel(order) }
+class PaidState { +ship(order) +cancel(order) }
+class ShippedState { +deliver(order) }
+class DeliveredState
+class CancelledState
+Order ..> OrderStates : of(status)
+Order --> OrderState : getState()
+OrderStates --> OrderState
+OrderState <|.. PendingPaymentState
+OrderState <|.. PaidState
+OrderState <|.. ShippedState
+OrderState <|.. DeliveredState
+OrderState <|.. CancelledState

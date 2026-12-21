@@ -418,7 +418,13 @@ Bu durumda `OrderService` her yan işe doğrudan bağımlı olur ve her yeni iht
 - Üçüncü bir sağlayıcı (ör. yerel bir model) eklemek için yeni bir adaptör yazmak yeterli.
 - Testlerde gerçek bir modele gitmeden `FakeLlmClient` kullanılabiliyor; bu da adaptör arayüzünün bir yan kazancı.
 
-### 6.8 Desenlerin birlikte çalışması
+### 6.8 Strategy: Doğal dille arama (yeniden düzenleme ile)
+
+**Nerede:** `pattern/search/ProductSearchStrategy`, `AiSearchStrategy` (@Order 1), `KeywordSearchStrategy` (@Order 2), yardımcılar `QueryAnalyzer`, `SearchRequest`, `SearchResult`, `SearchText`
+
+**Neden:** İlk sürümde `SmartSearchService` tek başına 199 satıra ulaşmıştı (toplam CC 49, en karmaşık metot CC 14, 19 tipe bağımlı): bütçe ayrıştırma, eş anlamlılar, yapay zekâ istemi, doğrulama ve kurallı puanlama aynı sınıftaydı (Large Class / Divergent Change). Extract Class + Replace Conditional with Polymorphism ile arama yöntemleri ayrı stratejilere taşındı. Servis artık 24 satır: bütçeyi çıkarıp stratejileri sırayla dener, ilk cevap veren kazanır. Yeni bir arama yöntemi (ör. vektör araması) yalnızca yeni bir sınıf demek. Ölçümler `docs/rapor/metrikler-once.csv` ve `metrikler.csv` dosyalarında.
+
+### 6.9 Desenlerin birlikte çalışması
 
 `OrderService.payOrder()` metodu beş deseni tek bir akışta bir araya getiriyor:
 

@@ -1,0 +1,21 @@
+classDiagram
+direction LR
+class SmartSearchService {
+  <<Large Class - 199 satır, CC 49>>
+  -SCHEMA, STOP_WORDS, SYNONYMS, NUMBER
+  +search(query) SmartSearchResponse
+  -searchWithAi(query, catalog, budget) Optional
+  ~userPrompt(query, catalog)$ String
+  ~searchWithRules(query, catalog, budget) SmartSearchResponse
+  ~parseBudget(query)$ Optional~BigDecimal~
+  ~keywords(query)$ Map
+  -words(text)$ List
+  -matchesAny(words, stems)$ boolean
+  -overBudget(p, budget)$ boolean
+  -clip(s, max)$ String
+  -money(value)$ String
+}
+class AiAssistant
+class ProductRepository
+SmartSearchService --> AiAssistant
+SmartSearchService --> ProductRepository

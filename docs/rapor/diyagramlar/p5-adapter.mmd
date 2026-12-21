@@ -1,0 +1,45 @@
+classDiagram
+direction LR
+class AiAssistant {
+  <<Client / Facade>>
+  +status() AiStatus
+  +isAvailable() boolean
+  +askJson(system, user, schema) Optional~JsonNode~
+}
+class LlmClient {
+  <<interface / Target>>
+  +provider() String
+  +isConfigured() boolean
+  +model() String
+  +generateJson(system, user, schema) String
+}
+class GeminiClient {
+  <<Adapter>>
+  -http : RestClient
+  +generateJson(...) String
+}
+class ClaudeClient {
+  <<Adapter>>
+  -client : AnthropicClient
+  +generateJson(...) String
+}
+class GeminiRestAPI {
+  <<Adaptee>>
+  POST models/model:generateContent
+  GET models
+}
+class AnthropicClient {
+  <<Adaptee - Java SDK>>
+  beta().messages().create(params)
+}
+class LlmClientFactory {
+  <<Simple Factory>>
+  +create(props : AiProperties)$ LlmClient
+}
+AiAssistant --> LlmClient
+LlmClient <|.. GeminiClient
+LlmClient <|.. ClaudeClient
+GeminiClient --> GeminiRestAPI : HTTP/JSON
+ClaudeClient --> AnthropicClient
+LlmClientFactory ..> GeminiClient : new
+LlmClientFactory ..> ClaudeClient : new

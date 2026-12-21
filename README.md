@@ -25,7 +25,7 @@ akilli-eticaret/
 ├── ecommerce-service/               İş servisi (port 8081)
 │   └── com.eticaret
 │       ├── controller/              Sunum katmanı (REST)
-│       ├── service/                 İş katmanı (SmartSearchService: doğal dille arama)
+│       ├── service/                 İş katmanı (OrderService, SmartSearchService, ...)
 │       ├── ai/                      Gemini / Claude bağlantısı  ← ADAPTER + FACTORY
 │       ├── repository/              Veri katmanı             ← REPOSITORY
 │       ├── domain/                  Entity'ler (Order, Product, ...)
@@ -33,19 +33,33 @@ akilli-eticaret/
 │       ├── pattern/
 │       │   ├── payment/             Ödeme yöntemleri          ← STRATEGY + FACTORY
 │       │   ├── recommendation/      Öneri algoritmaları (yapay zekâ dahil) ← STRATEGY + FACTORY
+│       │   ├── search/              Doğal dille arama (yapay zekâ, anahtar kelime) ← STRATEGY
 │       │   ├── state/               Sipariş durumları         ← STATE
 │       │   └── observer/            Stok, bildirim, fatura    ← OBSERVER
 │       ├── exception/               Hata tipleri ve global hata yönetimi
 │       └── config/                  Demo verisi, Swagger
-└── docs/TASARIM.md                  Dokümantasyon ve diyagramlar
+├── tools/kod-metrikleri/            Kod metrikleri aracı (CC, MI, DIT, bağlaşım)
+├── calistir.cmd / calistir.sh       Tek komutla derle ve çalıştır
+├── docs/TASARIM.md                  Dokümantasyon ve diyagramlar
+└── docs/rapor/                      Final raporu (rapor.html), UML diyagramları, metrik CSV'leri
 ```
 
 ## Çalıştırma
 
-Gereken: Java 21 ve Maven 3.9 veya üzeri.
+Gereken tek şey **Java 21**. Maven kurmanız gerekmez; proje Maven Wrapper (`mvnw`) ile gelir.
+
+**Tek komutla (önerilen):** Windows'ta `calistir.cmd` dosyasına çift tıklayın. macOS / Linux'ta:
 
 ```bash
-mvn clean package
+./calistir.sh
+```
+
+Betik projeyi derler, iki uygulamayı sırayla başlatır ve mağaza http://localhost:8080 adresinde açılır.
+
+**Elle:** önce derleyin:
+
+```bash
+./mvnw clean package
 ```
 
 İki ayrı terminalde:
@@ -126,10 +140,16 @@ Sunumda gösterilebilecek bazı akışlar:
 - **State kuralı:** Kargodaki bir siparişte "İptal et" düğmesi hiç görünmez. Ödenmiş bir siparişte ise görünür.
 - **Observer:** Bir siparişi iptal edin. Ürünün stoğu geri artar ve zil simgesinde yeni bildirim belirir.
 
-Testleri çalıştırmak için:
+Testleri çalıştırmak için (kapsam raporu: `ecommerce-service/target/site/jacoco/index.html`):
 
 ```bash
-mvn test
+./mvnw test
+```
+
+Kod metriklerini ölçmek için (sonuç CSV olarak yazdırılır):
+
+```bash
+tools/kod-metrikleri/olc.sh
 ```
 
 ## API
