@@ -93,6 +93,29 @@ class GeminiClientTest {
     }
 
     @Test
+    void thinkingIsKeptLightAndDroppedIfModelRejectsIt() {
+        assertThat(GeminiClient.lightThinking("gemini-3.5-flash")).containsEntry("thinkingLevel", "low");
+        assertThat(GeminiClient.lightThinking("gemini-2.5-flash")).containsEntry("thinkingBudget", 0);
+        assertThat(GeminiClient.lightThinking("gemini-2.0-flash")).isNull();
+
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        GeminiClient client = new GeminiClient(new AiProperties.Gemini("k", "gemini-3-flash", BASE), builder);
+        server.expect(requestTo(BASE + "/v1beta/models/gemini-3-flash:generateContent"))
+                .andExpect(jsonPath("$.generationConfig.thinkingConfig.thinkingLevel").value("low"))
+                .andRespond(withStatus(org.springframework.http.HttpStatus.BAD_REQUEST)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"error\":{\"message\":\"Unknown name thinkingLevel\"}}"));
+        server.expect(requestTo(BASE + "/v1beta/models/gemini-3-flash:generateContent"))
+                .andExpect(jsonPath("$.generationConfig.thinkingConfig").doesNotExist())
+                .andRespond(withSuccess("{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"{}\"}]}}]}",
+                        MediaType.APPLICATION_JSON));
+
+        assertThat(client.generateJson("s", "u", Map.of())).isEqualTo("{}");
+        server.verify();
+    }
+
+    @Test
     void stableFlashFilterAndVersionOrdering() {
         assertThat(GeminiClient.isStableFlash("gemini-2.5-flash")).isTrue();
         assertThat(GeminiClient.isStableFlash("gemini-2.5-flash-preview-05-20")).isFalse();

@@ -36,6 +36,7 @@ public class GeminiClient implements LlmClient {
     private final AiProperties.Gemini props;
     private final RestClient http;
     private volatile String resolvedModel;
+    private volatile boolean thinkingEnabled = true;
 
     public GeminiClient(AiProperties.Gemini props, Duration timeout) {
         this(props, RestClient.builder()
@@ -82,14 +83,52 @@ public class GeminiClient implements LlmClient {
     @Override
     public String generateJson(String systemPrompt, String userPrompt, Map<String, Object> jsonSchema) {
         String model = resolveModel();
+        Map<String, Object> thinking = thinkingEnabled ? lightThinking(model) : null;
+        try {
+            return call(model, systemPrompt, userPrompt, jsonSchema, thinking);
+        } catch (LlmException e) {
+            // Model "düşünme" ayarını tanımıyorsa (400), bir daha göndermeden tekrar dene.
+            if (thinking != null && e.getMessage().startsWith("Gemini 400") && e.getMessage().toLowerCase().contains("think")) {
+                log.info("Model {} düşünme ayarını desteklemiyor; ayarsız deneniyor", model);
+                thinkingEnabled = false;
+                return call(model, systemPrompt, userPrompt, jsonSchema, null);
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * Yeni Gemini modelleri cevap vermeden önce uzun uzun "düşünür"; bu da yanıtı
+     * dakikalarca geciktirebilir. Katalogdan ürün seçmek basit bir iş olduğu için
+     * düşünme en aza indirilir: Gemini 3 ve sonrası için thinkingLevel=low,
+     * 2.5 Flash için thinkingBudget=0.
+     */
+    static Map<String, Object> lightThinking(String model) {
+        int[] v = version(model);
+        if (v[0] >= 3) {
+            return Map.of("thinkingLevel", "low");
+        }
+        if (v[0] == 2 && v[1] == 5) {
+            return Map.of("thinkingBudget", 0);
+        }
+        return null;
+    }
+
+    private String call(String model, String systemPrompt, String userPrompt, Map<String, Object> jsonSchema,
+                        Map<String, Object> thinking) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("systemInstruction", Map.of("parts", List.of(Map.of("text", systemPrompt))));
         body.put("contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", userPrompt)))));
         // maxOutputTokens verilmez: "düşünen" modellerde düşünme de bu sınıra sayılır ve cevap yarıda kalabilir.
-        body.put("generationConfig", Map.of(
-                "responseMimeType", "application/json",
-                "responseJsonSchema", jsonSchema));
+        Map<String, Object> config = new LinkedHashMap<>();
+        config.put("responseMimeType", "application/json");
+        config.put("responseJsonSchema", jsonSchema);
+        if (thinking != null) {
+            config.put("thinkingConfig", thinking);
+        }
+        body.put("generationConfig", config);
 
+        long start = System.currentTimeMillis();
         JsonNode response;
         try {
             response = http.post()
@@ -102,8 +141,9 @@ public class GeminiClient implements LlmClient {
         } catch (RestClientResponseException e) {
             throw new LlmException("Gemini " + e.getStatusCode().value() + " döndü: " + shortError(e));
         } catch (RestClientException e) {
-            throw new LlmException("Gemini'ye ulaşılamadı: " + describe(e), e);
+            throw new LlmException("Gemini'ye ulaşılamadı (" + model + "): " + describe(e), e);
         }
+        log.info("Gemini ({}) {} ms'de yanıt verdi", model, System.currentTimeMillis() - start);
         return extractText(response);
     }
 
@@ -179,8 +219,11 @@ public class GeminiClient implements LlmClient {
     /** Ağ hatasını okunur hale getirir: zaman aşımı, DNS, bağlantı reddi... */
     private static String describe(RestClientException e) {
         Throwable cause = e.getMostSpecificCause();
-        if (cause instanceof java.net.SocketTimeoutException) {
-            return "zaman aşımı (model geç yanıt verdi ya da bağlantı yavaş)";
+        if (cause instanceof java.net.SocketTimeoutException t) {
+            String m = String.valueOf(t.getMessage()).toLowerCase();
+            return m.contains("connect")
+                    ? "bağlantı kurulamadı (zaman aşımı). Ağ, proxy ya da güvenlik duvarı Google'a erişimi engelliyor olabilir"
+                    : "model zamanında yanıt vermedi (okuma zaman aşımı)";
         }
         if (cause instanceof java.net.UnknownHostException) {
             return "adres bulunamadı (internet bağlantısını kontrol edin)";
