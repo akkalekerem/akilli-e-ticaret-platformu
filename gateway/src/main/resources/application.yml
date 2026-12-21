@@ -1,0 +1,18 @@
+server:
+  port: 8080
+
+gateway:
+  api-key: ${GATEWAY_API_KEY:demo-key-123}
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: ecommerce-service
+              uri: ${ECOMMERCE_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/**
