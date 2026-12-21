@@ -1,0 +1,205 @@
+package com.eticaret.ai;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
+
+import java.net.http.HttpClient;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Google Gemini adaptörü. Gemini REST API'sini (v1beta generateContent) doğrudan çağırır.
+ * - Anahtar "x-goog-api-key" başlığında gider (URL'ye yazılmaz, loglara düşmez).
+ * - Yanıtın JSON olması "responseMimeType" + "responseJsonSchema" ile zorlanır.
+ * - Model adı verilmezse ("auto"), anahtarın erişebildiği modeller listelenir ve
+ *   en güncel kararlı "Flash" modeli seçilir; böylece model adları değişse de kod çalışır.
+ */
+public class GeminiClient implements LlmClient {
+
+    private static final Logger log = LoggerFactory.getLogger(GeminiClient.class);
+    private static final String FALLBACK_MODEL = "gemini-2.5-flash";
+    private static final Pattern VERSION = Pattern.compile("gemini-(\\d+)(?:\\.(\\d+))?");
+    private static final List<String> EXCLUDED = List.of(
+            "preview", "exp", "tts", "image", "live", "lite", "audio", "embedding", "thinking", "native");
+
+    private final AiProperties.Gemini props;
+    private final RestClient http;
+    private volatile String resolvedModel;
+
+    public GeminiClient(AiProperties.Gemini props, Duration timeout) {
+        this(props, RestClient.builder()
+                .baseUrl(props.baseUrl())
+                .requestFactory(requestFactory(timeout)));
+    }
+
+    /** Testlerde sahte sunucu bağlamak için. */
+    GeminiClient(AiProperties.Gemini props, RestClient.Builder builder) {
+        this.props = props;
+        this.http = builder.baseUrl(props.baseUrl()).build();
+        if (!"auto".equalsIgnoreCase(props.model())) {
+            resolvedModel = stripPrefix(props.model());
+        }
+    }
+
+    private static JdkClientHttpRequestFactory requestFactory(Duration timeout) {
+        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(client);
+        factory.setReadTimeout(timeout);
+        return factory;
+    }
+
+    @Override
+    public String provider() {
+        return "gemini";
+    }
+
+    @Override
+    public boolean isConfigured() {
+        return props.apiKey() != null && !props.apiKey().isBlank();
+    }
+
+    @Override
+    public String model() {
+        return resolvedModel != null ? resolvedModel : "auto";
+    }
+
+    @Override
+    public String generateJson(String systemPrompt, String userPrompt, Map<String, Object> jsonSchema) {
+        String model = resolveModel();
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("systemInstruction", Map.of("parts", List.of(Map.of("text", systemPrompt))));
+        body.put("contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", userPrompt)))));
+        body.put("generationConfig", Map.of(
+                "responseMimeType", "application/json",
+                "responseJsonSchema", jsonSchema,
+                "maxOutputTokens", 8192));
+
+        JsonNode response;
+        try {
+            response = http.post()
+                    .uri("/v1beta/models/{model}:generateContent", model)
+                    .header("x-goog-api-key", props.apiKey())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(JsonNode.class);
+        } catch (RestClientResponseException e) {
+            throw new LlmException("Gemini " + e.getStatusCode().value() + " döndü: " + shortError(e));
+        } catch (RestClientException e) {
+            throw new LlmException("Gemini'ye ulaşılamadı: " + e.getMostSpecificCause().getMessage(), e);
+        }
+        return extractText(response);
+    }
+
+    /** candidates[0].content.parts[] içindeki metinleri birleştirir; "thought" parçalarını atlar. */
+    static String extractText(JsonNode response) {
+        if (response == null) {
+            throw new LlmException("Gemini boş yanıt döndü");
+        }
+        JsonNode candidate = response.path("candidates").path(0);
+        if (candidate.isMissingNode()) {
+            String blocked = response.path("promptFeedback").path("blockReason").asText("");
+            throw new LlmException("Gemini yanıt üretmedi" + (blocked.isEmpty() ? "" : " (" + blocked + ")"));
+        }
+        StringBuilder text = new StringBuilder();
+        for (JsonNode part : candidate.path("content").path("parts")) {
+            if (!part.path("thought").asBoolean(false) && part.has("text")) {
+                text.append(part.get("text").asText());
+            }
+        }
+        String finish = candidate.path("finishReason").asText("STOP");
+        if (text.isEmpty()) {
+            throw new LlmException("Gemini metin döndürmedi (finishReason=" + finish + ")");
+        }
+        if ("MAX_TOKENS".equals(finish)) {
+            throw new LlmException("Gemini yanıtı yarıda kesildi (MAX_TOKENS)");
+        }
+        return text.toString();
+    }
+
+    private String resolveModel() {
+        String model = resolvedModel;
+        if (model != null) {
+            return model;
+        }
+        synchronized (this) {
+            if (resolvedModel == null) {
+                resolvedModel = discoverModel();
+                log.info("Gemini modeli otomatik seçildi: {}", resolvedModel);
+            }
+            return resolvedModel;
+        }
+    }
+
+    /** GET /v1beta/models ile listeyi alır ve en yeni kararlı Flash modelini seçer. */
+    private String discoverModel() {
+        try {
+            JsonNode list = http.get()
+                    .uri("/v1beta/models?pageSize=1000")
+                    .header("x-goog-api-key", props.apiKey())
+                    .retrieve()
+                    .body(JsonNode.class);
+            List<String> candidates = new ArrayList<>();
+            if (list != null) {
+                for (JsonNode m : list.path("models")) {
+                    String name = stripPrefix(m.path("name").asText(""));
+                    boolean canGenerate = false;
+                    for (JsonNode method : m.path("supportedGenerationMethods")) {
+                        canGenerate |= "generateContent".equals(method.asText());
+                    }
+                    if (canGenerate && isStableFlash(name)) {
+                        candidates.add(name);
+                    }
+                }
+            }
+            return chooseNewest(candidates).orElse(FALLBACK_MODEL);
+        } catch (RestClientResponseException e) {
+            throw new LlmException("Gemini model listesi alınamadı (" + e.getStatusCode().value() + "): " + shortError(e));
+        } catch (RestClientException e) {
+            throw new LlmException("Gemini'ye ulaşılamadı: " + e.getMostSpecificCause().getMessage(), e);
+        }
+    }
+
+    static boolean isStableFlash(String name) {
+        String n = name.toLowerCase();
+        return n.startsWith("gemini-") && n.contains("flash") && EXCLUDED.stream().noneMatch(n::contains);
+    }
+
+    /** Sürüm numarası en büyük olanı seçer; eşitlikte en kısa (takma ad) adı tercih eder. */
+    static java.util.Optional<String> chooseNewest(List<String> names) {
+        return names.stream().max(Comparator
+                .comparingInt((String n) -> version(n)[0])
+                .thenComparingInt(n -> version(n)[1])
+                .thenComparing(Comparator.comparingInt(String::length).reversed()));
+    }
+
+    private static int[] version(String name) {
+        Matcher m = VERSION.matcher(name);
+        if (!m.find()) {
+            return new int[]{0, 0};
+        }
+        return new int[]{Integer.parseInt(m.group(1)), m.group(2) == null ? 0 : Integer.parseInt(m.group(2))};
+    }
+
+    private static String stripPrefix(String name) {
+        return name.startsWith("models/") ? name.substring("models/".length()) : name;
+    }
+
+    private static String shortError(RestClientResponseException e) {
+        String body = e.getResponseBodyAsString();
+        Matcher m = Pattern.compile("\"message\"\\s*:\\s*\"([^\"]{0,200})").matcher(body);
+        return m.find() ? m.group(1) : e.getStatusText();
+    }
+}

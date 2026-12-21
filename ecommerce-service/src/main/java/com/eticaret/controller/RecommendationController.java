@@ -23,11 +23,13 @@ public class RecommendationController {
      *  /api/recommendations?productId=1            (otomatik, akıllı seçim)
      *  /api/recommendations?productId=1&type=SAME_CATEGORY
      *  /api/recommendations?type=POPULAR&limit=3
+     *  /api/recommendations?productId=1&useAi=true  (önce yapay zekâ, sonra kurallı zincir)
      */
     @GetMapping
     public RecommendationResponse recommend(@RequestParam(required = false) Long productId,
                                             @RequestParam(required = false) RecommendationType type,
-                                            @RequestParam(defaultValue = "5") int limit) {
-        return recommendationService.recommend(productId, type, limit);
+                                            @RequestParam(defaultValue = "5") int limit,
+                                            @RequestParam(defaultValue = "false") boolean useAi) {
+        return recommendationService.recommend(productId, type, limit, useAi);
     }
 }

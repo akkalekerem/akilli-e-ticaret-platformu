@@ -6,5 +6,7 @@ public enum RecommendationType {
     /** Aynı kategorideki ürünler. */
     SAME_CATEGORY,
     /** "Bunu alanlar şunları da aldı" - aynı siparişte birlikte alınan ürünler. */
-    FREQUENTLY_BOUGHT_TOGETHER
+    FREQUENTLY_BOUGHT_TOGETHER,
+    /** Yapay zekânın (Gemini / Claude) gerekçesiyle birlikte seçtiği tamamlayıcı ürünler. */
+    AI_SUGGESTED
 }

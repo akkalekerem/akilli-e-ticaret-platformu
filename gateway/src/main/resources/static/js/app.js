@@ -18,7 +18,17 @@ const REASONS = {
   FREQUENTLY_BOUGHT_TOGETHER: 'Birlikte alınıyor',
   SAME_CATEGORY: 'Aynı kategoriden',
   POPULAR: 'Çok satan',
+  AI_SUGGESTED: 'Yapay zekâ önerisi',
 };
+
+const PROVIDERS = { gemini: 'Gemini', claude: 'Claude' };
+
+const ASSISTANT_EXAMPLES = [
+  'Okul için 35 bine kadar bilgisayar, yanına da çanta',
+  'Kütüphanede ders çalışırken dikkatim dağılmasın',
+  'Masamı toparlamak istiyorum, 3 bin TL altı',
+  'Yazılım öğrenmeye yeni başlıyorum, ne okumalıyım?',
+];
 
 // Arka uçtaki ödeme stratejilerinin kurallarının arayüzdeki önizlemesi.
 // Gerçek tutarı her zaman sunucu hesaplar; burası yalnızca kullanıcıya önceden gösterir.
@@ -53,6 +63,8 @@ const state = {
   query: '',
   sort: 'featured',
   heroAnchorId: null,
+  ai: null,                                   // /api/assistant/status yanıtı
+  assistant: { query: '', busy: false, result: null, error: null },
   notifications: [],
   drawer: { mode: 'cart', method: 'CREDIT_CARD', busy: false, error: null, result: null },
 };
@@ -100,7 +112,7 @@ function addButton(p) {
   return `<button class="add-btn" data-add="${p.id}" aria-label="${esc(label)}" ${p.stock === 0 || full ? 'disabled' : ''}>${ICON_PLUS}</button>`;
 }
 
-function productCard(p, source) {
+function productCard(p, source, why) {
   const note = stockText(p);
   return `
     <li class="product-card">
@@ -109,6 +121,7 @@ function productCard(p, source) {
         <span class="card-cat">${esc(p.category)}</span>
         <h3><a href="#/urun/${p.id}">${esc(p.name)}</a></h3>
         ${source ? `<div>${reasonChip(source)}</div>` : ''}
+        ${why ? `<p class="ai-why">${esc(why)}</p>` : ''}
         ${note ? `<span class="stock-note">${note}</span>` : ''}
         <div class="card-foot">
           <span class="price-tag">${fmt(p.price)}</span>
@@ -151,6 +164,7 @@ function render() {
 function renderHome(category) {
   const showHero = !category && !state.query;
   main.innerHTML = `
+    ${showHero ? assistantHtml() : ''}
     ${showHero ? heroHtml() : ''}
     ${showHero ? `
       <section class="section wrap" aria-labelledby="best-title">
@@ -172,6 +186,102 @@ function renderHome(category) {
     loadVitrine(state.heroAnchorId ?? heroAnchors()[0]?.id);
     loadBestsellers();
   }
+}
+
+/* =========================================================
+   Alışveriş asistanı (doğal dille arama)
+   ========================================================= */
+function aiBadge() {
+  const s = state.ai;
+  if (!s) return '<span class="ai-badge" id="ai-badge">Durum kontrol ediliyor…</span>';
+  const name = PROVIDERS[s.provider] ?? s.provider;
+  if (s.mode === 'AI') {
+    const model = s.model && s.model !== 'auto' ? ` · ${esc(s.model)}` : '';
+    return `<span class="ai-badge ai-on" id="ai-badge">Yapay zekâ açık: ${esc(name)}${model}</span>`;
+  }
+  if (s.mode === 'PAUSED') {
+    const badKey = /api key|anahtar|401|403/i.test(s.lastError ?? '');
+    return `<span class="ai-badge ai-paused" id="ai-badge" title="${esc(s.lastError ?? '')}">${esc(name)} ${badKey ? 'anahtarı geçersiz' : 'yanıt vermedi'} · kurallı aramaya geçildi</span>`;
+  }
+  return `<span class="ai-badge" id="ai-badge" title="Anahtar tanımlanınca yapay zekâ devreye girer">Kurallı mod · yapay zekâ anahtarı yok</span>`;
+}
+
+function assistantHtml() {
+  const a = state.assistant;
+  return `
+    <section class="assistant wrap" aria-labelledby="assistant-title">
+      <div class="assistant-card">
+        <div class="assistant-top">
+          <p class="eyebrow">Alışveriş asistanı</p>
+          ${aiBadge()}
+        </div>
+        <h2 id="assistant-title">Ne arıyorsun? Anlat, bulalım.</h2>
+        <form class="assistant-form" id="assistant-form">
+          <label class="visually-hidden" for="assistant-input">İhtiyacını kendi cümlelerinle yaz</label>
+          <input id="assistant-input" maxlength="300" autocomplete="off" value="${esc(a.query)}"
+                 placeholder="ör. Okul için 35 bine kadar bilgisayar, yanına da çanta">
+          <button class="btn btn-saffron" id="assistant-btn" ${a.busy ? 'disabled' : ''}>${a.busy ? 'Düşünüyor…' : 'Bul'}</button>
+        </form>
+        <ul class="assistant-examples" aria-label="Örnek istekler">
+          ${ASSISTANT_EXAMPLES.map((q) => `<li><button type="button" class="example-chip" data-example="${esc(q)}">${esc(q)}</button></li>`).join('')}
+        </ul>
+      </div>
+      <div id="assistant-result" aria-live="polite">${assistantResultHtml()}</div>
+    </section>`;
+}
+
+function assistantResultHtml() {
+  const { busy, result, error } = state.assistant;
+  if (busy) {
+    return `<ul class="product-grid assistant-grid">${Array.from({ length: 3 }, () => '<li class="skeleton" style="height:320px"></li>').join('')}</ul>`;
+  }
+  if (error) return `<div class="notice notice-error"><strong>Asistan yanıt veremedi</strong>${esc(error)}</div>`;
+  if (!result) return '';
+  const by = result.mode === 'AI'
+    ? `${esc(PROVIDERS[result.provider] ?? result.provider)} seçti`
+    : 'Kurallı arama';
+  return `
+    <div class="assistant-answer">
+      <p><span class="answer-by ${result.mode === 'AI' ? 'by-ai' : ''}">${by}</span>${esc(result.summary)}</p>
+      <button type="button" class="btn btn-ghost btn-sm" data-assistant-clear>Temizle</button>
+    </div>
+    ${result.items.length ? `<ul class="product-grid assistant-grid">
+      ${result.items.map((h) => productCard(product(h.id) ?? h, null, h.reason)).join('')}
+    </ul>` : ''}`;
+}
+
+async function runAssistant(query) {
+  const q = query.trim();
+  if (!q || state.assistant.busy) return;
+  state.assistant = { query: q, busy: true, result: null, error: null };
+  paintAssistant();
+  try {
+    state.assistant.result = await api.smartSearch(q);
+  } catch (e) {
+    state.assistant.error = e.message;
+  }
+  state.assistant.busy = false;
+  paintAssistant();
+  refreshAiStatus();   // ör. yapay zekâ hata verdiyse rozet "kurallı" olur
+}
+
+function paintAssistant() {
+  const box = $('#assistant-result');
+  if (!box) return;
+  box.innerHTML = assistantResultHtml();
+  const btn = $('#assistant-btn');
+  btn.disabled = state.assistant.busy;
+  btn.textContent = state.assistant.busy ? 'Düşünüyor…' : 'Bul';
+}
+
+async function refreshAiStatus() {
+  try {
+    state.ai = await api.assistantStatus();
+  } catch {
+    return;
+  }
+  const badge = $('#ai-badge');
+  if (badge) badge.outerHTML = aiBadge();
 }
 
 function heroAnchors() {
@@ -358,7 +468,9 @@ async function renderProduct(id) {
         <div class="section-head">
           <div>
             <h2 id="recs-title">Bununla birlikte bakılanlar</h2>
-            <p>Her önerinin altında neden önerildiği yazar.</p>
+            <p>${state.ai?.enabled
+              ? `Önce ${esc(PROVIDERS[state.ai.provider] ?? state.ai.provider)} tamamlayıcı ürünleri seçer ve gerekçesini yazar; kalan yerleri satış verisi doldurur.`
+              : 'Her önerinin altında neden önerildiği yazar.'}</p>
           </div>
         </div>
         <ul class="product-grid" id="product-recs">
@@ -384,11 +496,11 @@ async function renderProduct(id) {
   sync();
 
   try {
-    const { products } = await api.recommendations({ productId: p.id, limit: 4 });
+    const { products } = await api.recommendations({ productId: p.id, limit: 4, useAi: true });
     const grid = $('#product-recs');
-    if (!grid) return;
+    if (!grid || parseRoute().id !== p.id) return;   // bu arada başka sayfaya geçildi
     grid.innerHTML = products.length
-      ? products.map((r) => productCard(product(r.id) ?? r, r.source)).join('')
+      ? products.map((r) => productCard(product(r.id) ?? r, r.source, r.reason)).join('')
       : '<li class="empty">Bu ürün için henüz öneri yok.</li>';
   } catch (e) {
     $('#product-recs').innerHTML = `<li class="notice notice-error">${esc(e.message)}</li>`;
@@ -824,6 +936,17 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (t.dataset.anchor) return loadVitrine(Number(t.dataset.anchor));
+  if (t.dataset.example) {
+    $('#assistant-input').value = t.dataset.example;
+    return runAssistant(t.dataset.example);
+  }
+  if ('assistantClear' in t.dataset) {
+    state.assistant = { query: '', busy: false, result: null, error: null };
+    $('#assistant-input').value = '';
+    paintAssistant();
+    $('#assistant-input').focus();
+    return;
+  }
   if (t.dataset.orderAction) return runOrderAction(t);
   if (t.dataset.setQty) return setQty(Number(t.dataset.setQty), Number(t.dataset.to));
   if (t.dataset.drawer) {
@@ -869,6 +992,12 @@ document.addEventListener('change', (e) => {
 });
 
 $('#scrim').addEventListener('click', closeDrawer);
+
+document.addEventListener('submit', (e) => {
+  if (e.target.id !== 'assistant-form') return;
+  e.preventDefault();
+  runAssistant($('#assistant-input').value);
+});
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -925,6 +1054,7 @@ async function start() {
   renderCartCount();
   render();
   refreshNotifications();
+  refreshAiStatus();
 }
 
 start();

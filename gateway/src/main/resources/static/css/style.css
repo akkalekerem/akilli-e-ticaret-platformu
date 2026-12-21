@@ -777,3 +777,80 @@ img, svg { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* =========================================================
+   Alışveriş asistanı (yapay zekâ ile doğal dilde arama)
+   ========================================================= */
+.assistant { padding-top: 2.2rem; }
+.assistant-card {
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--r-lg);
+  padding: 1.6rem 1.8rem 1.4rem;
+  display: grid; gap: .9rem;
+}
+.assistant-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.assistant .eyebrow {
+  font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--saffron);
+}
+.assistant-card h2 { font-size: var(--t-2xl); font-weight: 800; letter-spacing: -.02em; }
+
+.ai-badge {
+  font-size: var(--t-xs); font-weight: 600;
+  padding: .25rem .7rem; border-radius: 999px;
+  background: rgba(255, 255, 255, .1); color: #C9D2EA;
+  display: inline-flex; align-items: center; gap: .4rem;
+}
+.ai-badge::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.ai-badge.ai-on { background: rgba(18, 147, 106, .22); color: #7FE0BD; }
+.ai-badge.ai-paused { background: rgba(255, 194, 51, .18); color: var(--saffron); }
+
+.assistant-form { display: flex; gap: .6rem; }
+.assistant-form input {
+  flex: 1; min-width: 0;
+  font: inherit; font-size: var(--t-lg);
+  padding: .8rem 1.1rem;
+  border-radius: var(--r-md);
+  border: 2px solid transparent;
+  background: #fff; color: var(--ink);
+}
+.assistant-form input:focus { outline: none; border-color: var(--saffron); }
+.btn-saffron { background: var(--saffron); border-color: var(--saffron); color: var(--ink); padding-inline: 1.6rem; }
+.btn-saffron:hover:not([disabled]) { background: #FFD266; }
+
+.assistant-examples { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem; }
+.example-chip {
+  font-size: var(--t-sm); color: #DCE2F2;
+  background: transparent; border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 999px; padding: .3rem .8rem;
+}
+.example-chip:hover { border-color: #fff; color: #fff; }
+
+#assistant-result:not(:empty) { margin-top: 1.4rem; }
+.assistant-answer {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+  margin-bottom: 1rem; font-size: var(--t-lg); line-height: 1.45;
+}
+.answer-by {
+  display: inline-block; margin-right: .6rem; vertical-align: .12em;
+  font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  padding: .15rem .55rem; border-radius: 999px; background: var(--line); color: var(--ink-soft);
+}
+.answer-by.by-ai { background: var(--ink); color: var(--saffron); }
+
+.ai-why {
+  font-size: var(--t-sm); line-height: 1.4; color: var(--ink-soft);
+  border-left: 3px solid var(--saffron); padding-left: .6rem; margin: .2rem 0 0;
+}
+.reason-AI_SUGGESTED { background: var(--ink); color: var(--saffron); }
+
+@media (max-width: 720px) {
+  .assistant-card { padding: 1.2rem; }
+  .assistant-card h2 { font-size: var(--t-xl); }
+  .assistant-form { flex-direction: column; }
+  .assistant-form input { font-size: var(--t-md); }
+}
+@media (max-width: 720px) {
+  .assistant-examples li:nth-child(n+3) { display: none; }
+  .example-chip { text-align: left; }
+}

@@ -40,10 +40,11 @@ export const api = {
   customers: () => request('GET', '/api/customers'),
   products: () => request('GET', '/api/products'),
   product: (id) => request('GET', `/api/products/${id}`),
-  recommendations: ({ productId, type, limit = 4 } = {}) => {
+  recommendations: ({ productId, type, limit = 4, useAi = false } = {}) => {
     const q = new URLSearchParams({ limit });
     if (productId) q.set('productId', productId);
     if (type) q.set('type', type);
+    if (useAi) q.set('useAi', 'true');
     return request('GET', `/api/recommendations?${q}`);
   },
   orders: (customerId) => request('GET', `/api/orders?customerId=${customerId}`),
@@ -52,5 +53,7 @@ export const api = {
   ship: (orderId) => request('POST', `/api/orders/${orderId}/ship`),
   deliver: (orderId) => request('POST', `/api/orders/${orderId}/deliver`),
   cancel: (orderId) => request('POST', `/api/orders/${orderId}/cancel`),
+  assistantStatus: () => request('GET', '/api/assistant/status'),
+  smartSearch: (query) => request('POST', '/api/assistant/search', { query }),
   notifications: (recipient) => request('GET', `/api/notifications?recipient=${encodeURIComponent(recipient)}`),
 };
