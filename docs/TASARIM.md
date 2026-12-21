@@ -511,14 +511,14 @@ sequenceDiagram
 | `OrderStateTest` | Birim | Geçerli ve geçersiz tüm durum geçişleri |
 | `PaymentStrategyTest` | Birim | Factory'nin doğru stratejiyi vermesi; her stratejinin ücret kuralı; kart limiti |
 | `OrderEventPublisherTest` | Birim | `subscribe`/`unsubscribe` sonrası doğru gözlemcilerin bilgilendirilmesi |
-| `AiAssistantTest` | Birim | Anahtar yokken hiç çağrı yapılmaması; hata sonrası 1 dakikalık bekleme; JSON ayrıştırma; Claude şemasının katılaştırılması |
-| `GeminiClientTest` | Birim (sahte HTTP sunucusu) | Gemini'ye giden isteğin biçimi (adres, anahtar başlığı, JSON şeması); "thought" parçalarının atlanması; otomatik model seçimi; hata mesajının okunması |
+| `AiAssistantTest` | Birim | Anahtar yokken hiç çağrı yapılmaması; hata sonrası 30 saniyelik bekleme; JSON ayrıştırma; Claude şemasının katılaştırılması |
+| `GeminiClientTest` | Birim (sahte HTTP sunucusu) | Gemini'ye giden isteğin biçimi (adres, anahtar başlığı, JSON şeması); "thought" parçalarının atlanması; otomatik model seçimi; hata mesajının okunması; aşırı yükte yedek modele geçiş, geçersiz anahtarda geçmeme |
 | `SmartSearchServiceTest` | Birim (sahte model) | Bütçe ayrıştırma ("20 bine kadar", "15.000 TL"); modelin uydurduğu, stokta olmayan, bütçeyi aşan ürünlerin elenmesi; model hata verince kurallı aramaya geçiş |
 | `LlmRecommendationStrategyTest` | Birim (sahte model) | Modelin sırasının korunması, geçersiz id'lerin elenmesi, önbellek |
 | `AssistantIntegrationTest` | Entegrasyon | Anahtar yokken `/api/assistant/*` uçlarının kurallı modda çalışması |
 | `OrderFlowIntegrationTest` | Entegrasyon | Uçtan uca yaşam döngüsü; iptalde stok iadesi; yetersiz stokta transaction'ın geri alınması; başarısız ödemede siparişin `PENDING_PAYMENT` kalması; öneri stratejileri arasında geri düşme (fallback) zinciri |
 
-Toplam 36 test var ve hepsi geçiyor (`mvn test`). Testler gerçek bir yapay zekâ modeline bağlanmaz; bu yüzden anahtarsız ve internetsiz çalışır.
+Toplam 40 test var ve hepsi geçiyor (`mvn test`). Testler gerçek bir yapay zekâ modeline bağlanmaz; bu yüzden anahtarsız ve internetsiz çalışır.
 
 ## 10. Mağaza Arayüzü
 
@@ -592,7 +592,7 @@ Modelin cevabı doğrudan kullanıcıya gösterilmez; önce kodla doğrulanır:
 
 Ayrıca sistem **yapay zekâ olmadan da tam çalışır**:
 - Anahtar yoksa hiç çağrı yapılmaz (`mode: RULES`).
-- Çağrı hata verirse (internet yok, kota doldu, anahtar geçersiz) o istek kurallı yöntemle yanıtlanır ve yapay zekâ **1 dakika** dinlendirilir (`mode: PAUSED`). Böylece internet yokken her sayfa uzun süre beklemez.
+- Çağrı hata verirse (internet yok, kota doldu, anahtar geçersiz) o istek kurallı yöntemle yanıtlanır ve yapay zekâ **30 saniye** dinlendirilir (`mode: PAUSED`). Ana model zaman aşımına uğrarsa ya da 429/5xx dönerse (aşırı yük, kota), istek önce daha hafif bir yedek modelle (flash-lite) bir kez daha denenir. Böylece internet yokken her sayfa uzun süre beklemez.
 - Öneriler ürün başına **önbelleğe** alınır; aynı ürün sayfası tekrar açıldığında model yeniden çağrılmaz (hız + ücretsiz kotanın korunması).
 - Claude'da model bir isteği güvenlik nedeniyle reddederse, sunucu tarafı yedek model (`fallbacks: default`) isteği otomatik olarak yeniden dener.
 
@@ -621,7 +621,7 @@ sequenceDiagram
     U->>SS: search("Okul için 35 bine kadar bilgisayar")
     SS->>SS: parseBudget → 35.000 TL
     SS->>AI: isAvailable()?
-    alt Anahtar var ve son 1 dk hata yok
+    alt Anahtar var ve son 30 sn hata yok
         SS->>AI: askJson(sistem talimatı, katalog + istek, şema)
         AI->>L: generateJson(...)
         L->>G: POST models/{model}:generateContent

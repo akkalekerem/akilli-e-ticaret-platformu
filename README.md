@@ -106,7 +106,7 @@ GEMINI_API_KEY=AIza...buraya-anahtariniz java -jar ecommerce-service/target/ecom
 | `CLAUDE_MODEL` | `claude-opus-5-5` | Claude modeli. |
 | `AI_TIMEOUT_SECONDS` | `40` | Modelden yanıt bekleme süresi. |
 
-Anahtar geçersizse ya da internet yoksa rozet "anahtarı geçersiz / yanıt vermedi · kurallı aramaya geçildi" der, mağaza kurallı yöntemle çalışmaya devam eder ve bir dakika sonra yapay zekâyı yeniden dener. Ayrıntılar (prompt yapısı, değerlendirme ölçütleri): [docs/TASARIM.md, bölüm 12](docs/TASARIM.md#12-yapay-zekâ-entegrasyonu-llm).
+Anahtar geçersizse ya da internet yoksa rozet "anahtarı geçersiz / yanıt vermedi · kurallı aramaya geçildi" der, mağaza kurallı yöntemle çalışmaya devam eder ve 30 saniye sonra yapay zekâyı yeniden dener. Ana model geç kalırsa ya da aşırı yüklüyse aynı istek önce daha hafif bir yedek modelle (ör. flash-lite) denenir. Ayrıntılar (prompt yapısı, değerlendirme ölçütleri): [docs/TASARIM.md, bölüm 12](docs/TASARIM.md#12-yapay-zekâ-entegrasyonu-llm).
 
 ## Mağazada neler var?
 

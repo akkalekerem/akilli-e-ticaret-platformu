@@ -37,11 +37,14 @@ public class GeminiClient implements LlmClient {
     private final RestClient http;
     private volatile String resolvedModel;
     private volatile boolean thinkingEnabled = true;
+    /** Ana model geç kalırsa / aşırı yüklüyse denenecek daha hafif model (ör. flash-lite). */
+    private volatile String backupModel;
 
     public GeminiClient(AiProperties.Gemini props, Duration timeout) {
         this(props, RestClient.builder()
                 .baseUrl(props.baseUrl())
-                .requestFactory(requestFactory(timeout)));
+                // Süre ikiye bölünür: ana model yetişmezse kalan sürede yedek model denenir.
+                .requestFactory(requestFactory(timeout.dividedBy(2))));
     }
 
     /** Testlerde sahte sunucu bağlamak için. */
@@ -50,6 +53,7 @@ public class GeminiClient implements LlmClient {
         this.http = builder.baseUrl(props.baseUrl()).build();
         if (!"auto".equalsIgnoreCase(props.model())) {
             resolvedModel = stripPrefix(props.model());
+            backupModel = resolvedModel.equals(FALLBACK_MODEL) ? null : FALLBACK_MODEL;
         }
     }
 
@@ -80,9 +84,31 @@ public class GeminiClient implements LlmClient {
         return resolvedModel != null ? resolvedModel : "auto";
     }
 
+    String backupModel() {
+        return backupModel;
+    }
+
     @Override
     public String generateJson(String systemPrompt, String userPrompt, Map<String, Object> jsonSchema) {
         String model = resolveModel();
+        try {
+            return generateWith(model, systemPrompt, userPrompt, jsonSchema);
+        } catch (LlmException e) {
+            String backup = backupModel;
+            if (!e.isRetryable() || backup == null || backup.equals(model)) {
+                throw e;
+            }
+            log.warn("{} yanıt vermedi ({}); yedek model {} deneniyor", model, e.getMessage(), backup);
+            try {
+                return generateWith(backup, systemPrompt, userPrompt, jsonSchema);
+            } catch (LlmException second) {
+                throw new LlmException(e.getMessage() + " | yedek " + backup + ": " + second.getMessage(),
+                        second.isRetryable());
+            }
+        }
+    }
+
+    private String generateWith(String model, String systemPrompt, String userPrompt, Map<String, Object> jsonSchema) {
         Map<String, Object> thinking = thinkingEnabled ? lightThinking(model) : null;
         try {
             return call(model, systemPrompt, userPrompt, jsonSchema, thinking);
@@ -139,9 +165,12 @@ public class GeminiClient implements LlmClient {
                     .retrieve()
                     .body(JsonNode.class);
         } catch (RestClientResponseException e) {
-            throw new LlmException("Gemini " + e.getStatusCode().value() + " döndü: " + shortError(e));
+            int code = e.getStatusCode().value();
+            boolean busy = code == 429 || code >= 500;   // kota / aşırı yük: başka model deneyebilir
+            throw new LlmException("Gemini " + code + " döndü (" + model + "): " + shortError(e), busy);
         } catch (RestClientException e) {
-            throw new LlmException("Gemini'ye ulaşılamadı (" + model + "): " + describe(e), e);
+            boolean timeout = e.getMostSpecificCause() instanceof java.net.SocketTimeoutException;
+            throw new LlmException("Gemini'ye ulaşılamadı (" + model + "): " + describe(e), timeout);
         }
         log.info("Gemini ({}) {} ms'de yanıt verdi", model, System.currentTimeMillis() - start);
         return extractText(response);
@@ -196,6 +225,7 @@ public class GeminiClient implements LlmClient {
                     .retrieve()
                     .body(JsonNode.class);
             List<String> candidates = new ArrayList<>();
+            List<String> lite = new ArrayList<>();
             if (list != null) {
                 for (JsonNode m : list.path("models")) {
                     String name = stripPrefix(m.path("name").asText(""));
@@ -205,10 +235,17 @@ public class GeminiClient implements LlmClient {
                     }
                     if (canGenerate && isStableFlash(name)) {
                         candidates.add(name);
+                    } else if (canGenerate && isStableFlash(name.replace("-lite", ""))) {
+                        lite.add(name);
                     }
                 }
             }
-            return chooseNewest(candidates).orElse(FALLBACK_MODEL);
+            String primary = chooseNewest(candidates).orElse(FALLBACK_MODEL);
+            backupModel = chooseNewest(lite)
+                    .or(() -> candidates.stream().filter(n -> !n.equals(primary)).findFirst())
+                    .orElse(null);
+            log.info("Yedek Gemini modeli: {}", backupModel);
+            return primary;
         } catch (RestClientResponseException e) {
             throw new LlmException("Gemini model listesi alınamadı (" + e.getStatusCode().value() + "): " + shortError(e));
         } catch (RestClientException e) {

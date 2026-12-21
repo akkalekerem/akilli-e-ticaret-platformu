@@ -73,6 +73,7 @@ class GeminiClientTest {
         client.generateJson("s", "u", Map.of());
 
         assertThat(client.model()).isEqualTo("gemini-3.5-flash");
+        assertThat(client.backupModel()).isEqualTo("gemini-3.5-flash-lite");
         server.verify();
     }
 
@@ -113,6 +114,36 @@ class GeminiClientTest {
 
         assertThat(client.generateJson("s", "u", Map.of())).isEqualTo("{}");
         server.verify();
+    }
+
+    @Test
+    void overloadedModelFallsBackToBackupModel() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        GeminiClient client = new GeminiClient(new AiProperties.Gemini("k", "gemini-x-flash", BASE), builder);
+        server.expect(requestTo(BASE + "/v1beta/models/gemini-x-flash:generateContent"))
+                .andRespond(withStatus(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"error\":{\"message\":\"The model is overloaded.\"}}"));
+        server.expect(requestTo(BASE + "/v1beta/models/gemini-2.5-flash:generateContent"))
+                .andRespond(withSuccess("{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"{\\\"ok\\\":1}\"}]}}]}",
+                        MediaType.APPLICATION_JSON));
+
+        assertThat(client.generateJson("s", "u", Map.of())).isEqualTo("{\"ok\":1}");
+        server.verify();
+    }
+
+    @Test
+    void invalidKeyIsNotRetriedWithBackup() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        GeminiClient client = new GeminiClient(new AiProperties.Gemini("k", "gemini-x-flash", BASE), builder);
+        server.expect(requestTo(BASE + "/v1beta/models/gemini-x-flash:generateContent"))
+                .andRespond(withStatus(org.springframework.http.HttpStatus.BAD_REQUEST)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"error\":{\"message\":\"API key not valid.\"}}"));
+        assertThatThrownBy(() -> client.generateJson("s", "u", Map.of())).isInstanceOf(LlmException.class);
+        server.verify();   // ikinci (yedek) istek yapılmadı
     }
 
     @Test

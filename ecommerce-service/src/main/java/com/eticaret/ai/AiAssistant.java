@@ -17,7 +17,7 @@ import java.util.Optional;
  * Yapay zekâya açılan tek kapı. Görevleri:
  *  - Anahtar yoksa hiç çağrı yapmamak (sistem kurallı modda çalışır).
  *  - Hata olursa uygulamayı düşürmemek: boş sonuç döner, çağıran kurallı yönteme geçer.
- *  - Art arda hata alınırsa kısa bir süre (1 dk) yapay zekâyı denememek; böylece
+ *  - Art arda hata alınırsa kısa bir süre (30 sn) yapay zekâyı denememek; böylece
  *    internet yokken her sayfa açılışı uzun süre beklemez.
  *  - Modelin döndürdüğü metni JSON olarak ayrıştırmak.
  */
@@ -25,7 +25,7 @@ import java.util.Optional;
 public class AiAssistant {
 
     private static final Logger log = LoggerFactory.getLogger(AiAssistant.class);
-    static final Duration COOLDOWN = Duration.ofMinutes(1);
+    static final Duration COOLDOWN = Duration.ofSeconds(30);
 
     private final LlmClient client;
     private final ObjectMapper mapper;
