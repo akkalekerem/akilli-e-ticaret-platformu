@@ -4,9 +4,9 @@ import com.eticaret.domain.Product;
 
 import java.math.BigDecimal;
 
-public record ProductResponse(Long id, String name, String category, BigDecimal price, int stock) {
+public record ProductResponse(Long id, String name, String category, String description, BigDecimal price, int stock) {
 
     public static ProductResponse from(Product p) {
-        return new ProductResponse(p.getId(), p.getName(), p.getCategory(), p.getPrice(), p.getStock());
+        return new ProductResponse(p.getId(), p.getName(), p.getCategory(), p.getDescription(), p.getPrice(), p.getStock());
     }
 }

@@ -38,7 +38,8 @@ public class ProductService {
 
     @Transactional
     public ProductResponse create(CreateProductRequest request) {
-        Product product = new Product(request.name(), request.category(), request.price(), request.stock());
+        Product product = new Product(request.name(), request.category(), request.description(),
+                request.price(), request.stock());
         return ProductResponse.from(productRepository.save(product));
     }
 

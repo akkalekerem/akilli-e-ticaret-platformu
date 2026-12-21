@@ -80,10 +80,11 @@ Gateway'i baştan eklemenin nedeni şu: istemciler yalnızca gateway adresini bi
 
 ```mermaid
 flowchart LR
-    Client["İstemci<br/>(Web / Mobil / Swagger)"]
+    Client["Tarayıcı<br/>Akıllı Çarşı mağaza arayüzü<br/>(HTML, CSS, JavaScript)"]
 
     subgraph GW["API Gateway :8080"]
         direction TB
+        UI["Statik dosyalar<br/>index.html, css, js"]
         F1["RequestLoggingFilter<br/>Korelasyon ID + süre"]
         F2["ApiKeyAuthFilter<br/>POST/PUT/DELETE için X-API-KEY"]
         R["Route: /api/** → :8081"]
@@ -104,7 +105,8 @@ flowchart LR
 
     DB[("H2 / PostgreSQL")]
 
-    Client -->|HTTP/JSON| F1
+    Client -->|"GET /"| UI
+    Client -->|"/api/** (JSON)"| F1
     R --> C
     RP --> DB
 ```
@@ -455,7 +457,20 @@ sequenceDiagram
 
 Toplam 15 test var ve hepsi geçiyor (`mvn test`).
 
-## 10. Geliştirme Fikirleri
+## 10. Mağaza Arayüzü
+
+Mağaza (Akıllı Çarşı), gateway'in `static/` klasöründen sunulan sade bir HTML, CSS ve JavaScript uygulaması. Derleme adımı ya da Node.js gerektirmez; tarayıcı tüm API isteklerini aynı adrese, yani gateway'e gönderir.
+
+| Arayüz öğesi | Kullandığı uç nokta | Gösterdiği desen |
+|---|---|---|
+| Akıllı vitrin, "Bununla birlikte bakılanlar", sepetteki öneriler | `GET /api/recommendations` | Strategy + Factory. Her ürünün yanındaki etiket (`source` alanı), onu hangi stratejinin önerdiğini söyler. |
+| Ödeme yöntemi kartları | `POST /api/orders/{id}/pay` | Strategy. Ücret ve indirim önizlemesi arayüzde gösterilir, gerçek tutarı sunucudaki strateji hesaplar. |
+| Sipariş takip çizgisi ve işlem düğmeleri | `GET /api/orders` (`status`, `allowedActions`) | State. Arayüz kural bilmez; hangi düğmenin görüneceğine `allowedActions` alanına bakarak karar verir. |
+| Zil simgesi | `GET /api/notifications` | Observer |
+
+Arayüzün desenlerle ilişkisi şu: `allowedActions` sayesinde iş kuralları (örneğin "kargodaki sipariş iptal edilemez") yalnızca sunucuda, `OrderState` sınıflarında yaşar. Arayüzde aynı kuralın bir kopyası yok, bu yüzden kural değişirse arayüz de kendiliğinden doğru davranır.
+
+## 11. Geliştirme Fikirleri
 
 - **LLM tabanlı öneri:** `LlmRecommendationStrategy`. Müşterinin geçmiş siparişleri prompt'a verilir ve model öneri üretir. Mevcut kodda değişiklik gerekmez (Strategy + Factory sayesinde).
 - **Mikroservise geçiş:** Öneri motoru ayrı bir servise taşınır ve gateway'e yeni bir route eklenir. Observer olayları Kafka'ya taşınır (Event-Driven).

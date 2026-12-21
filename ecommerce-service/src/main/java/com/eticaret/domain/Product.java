@@ -19,6 +19,9 @@ public class Product {
     @Column(nullable = false)
     private String category;
 
+    @Column(length = 500)
+    private String description;
+
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
@@ -28,8 +31,13 @@ public class Product {
     }
 
     public Product(String name, String category, BigDecimal price, int stock) {
+        this(name, category, null, price, stock);
+    }
+
+    public Product(String name, String category, String description, BigDecimal price, int stock) {
         this.name = name;
         this.category = category;
+        this.description = description;
         this.price = price;
         this.stock = stock;
     }
@@ -49,6 +57,7 @@ public class Product {
     public Long getId() { return id; }
     public String getName() { return name; }
     public String getCategory() { return category; }
+    public String getDescription() { return description; }
     public BigDecimal getPrice() { return price; }
     public int getStock() { return stock; }
 }

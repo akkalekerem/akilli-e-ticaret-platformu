@@ -117,7 +117,9 @@ class OrderFlowIntegrationTest {
         mvc.perform(get("/api/recommendations").param("productId", laptopId.toString()).param("limit", "2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.products[0].name").value("Çanta"))
+                .andExpect(jsonPath("$.products[0].source").value("FREQUENTLY_BOUGHT_TOGETHER"))
                 .andExpect(jsonPath("$.products[1].name").value("Mouse"))
+                .andExpect(jsonPath("$.products[1].source").value("SAME_CATEGORY"))
                 .andExpect(jsonPath("$.strategiesUsed[0]").value("FREQUENTLY_BOUGHT_TOGETHER"))
                 .andExpect(jsonPath("$.strategiesUsed[1]").value("SAME_CATEGORY"));
     }

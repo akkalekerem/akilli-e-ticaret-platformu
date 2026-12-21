@@ -1,9 +1,24 @@
 package com.eticaret.dto;
 
+import com.eticaret.domain.Product;
 import com.eticaret.pattern.recommendation.RecommendationType;
 
+import java.math.BigDecimal;
 import java.util.List;
 
-/** strategiesUsed: sonuca katkı veren algoritmalar (hangi stratejinin çalıştığını göstermek için). */
-public record RecommendationResponse(List<RecommendationType> strategiesUsed, List<ProductResponse> products) {
+/**
+ * strategiesUsed: sonuca katkı veren algoritmalar.
+ * products: her ürün, onu hangi stratejinin önerdiği bilgisiyle (source) birlikte döner;
+ * arayüz bu bilgiyle "Neden önerildi?" etiketini gösterir.
+ */
+public record RecommendationResponse(List<RecommendationType> strategiesUsed, List<RecommendedProduct> products) {
+
+    public record RecommendedProduct(Long id, String name, String category, String description,
+                                     BigDecimal price, int stock, RecommendationType source) {
+
+        public static RecommendedProduct of(Product p, RecommendationType source) {
+            return new RecommendedProduct(p.getId(), p.getName(), p.getCategory(), p.getDescription(),
+                    p.getPrice(), p.getStock(), source);
+        }
+    }
 }

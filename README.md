@@ -1,6 +1,10 @@
-# Akıllı E-Ticaret Platformu
+# Akıllı E-Ticaret Platformu: Akıllı Çarşı
 
-Tasarım Şablonları dersi (2026-2027 Güz) projesi. Spring Boot 3.5 · Java 21 · Spring Cloud Gateway.
+Tasarım Şablonları dersi (2026-2027 Güz) projesi. Spring Boot 3.5, Java 21 ve Spring Cloud Gateway ile geliştirildi.
+
+Akıllı Çarşı, gerçek siparişlerden öğrenen ürün önerileri sunan bir çevrim içi mağaza. Mağaza arayüzünün yanı sıra REST API'si de var.
+
+**Mağaza:** iki uygulamayı başlattıktan sonra **http://localhost:8080** adresini açın.
 
 **Mimari:** Katmanlı Mimari ve API Gateway
 **Tasarım desenleri:** Strategy · Factory · State · Observer · Repository
@@ -13,8 +17,9 @@ Diyagramlar ve desen gerekçeleri (her desen için "neden kullandım?") burada: 
 
 ```
 akilli-eticaret/
-├── gateway/                         API Gateway (port 8080)
-│   └── filter/                      RequestLoggingFilter, ApiKeyAuthFilter
+├── gateway/                         API Gateway (port 8080) ve mağaza arayüzü
+│   ├── filter/                      RequestLoggingFilter, ApiKeyAuthFilter
+│   └── resources/static/            Mağaza: index.html, css/, js/ (app, api, art), fonts/
 ├── ecommerce-service/               İş servisi (port 8081)
 │   └── com.eticaret
 │       ├── controller/              Sunum katmanı (REST)
@@ -52,11 +57,29 @@ java -jar gateway/target/gateway-1.0.0.jar
 
 | Adres | Açıklama |
 |---|---|
-| http://localhost:8080/api/... | **Gateway**: istemcinin kullandığı adres |
+| **http://localhost:8080** | **Mağaza arayüzü (Akıllı Çarşı)** |
+| http://localhost:8080/api/... | REST API (gateway üzerinden) |
 | http://localhost:8081/swagger-ui.html | Swagger arayüzü (doğrudan servis) |
 | http://localhost:8081/h2-console | Veritabanı konsolu (JDBC URL: `jdbc:h2:mem:eticaret`, kullanıcı: `sa`) |
 
-Uygulama açılırken 3 müşteri, 10 ürün ve 7 örnek sipariş otomatik olarak yüklenir. Öneri motorunun ilk andan itibaren veriyle çalışabilmesi bu siparişler sayesinde.
+Uygulama açılırken 3 müşteri, 18 ürün ve farklı durumlarda 14 örnek sipariş otomatik olarak yüklenir. Öneri motorunun ilk andan itibaren veriyle çalışabilmesi bu siparişler sayesinde. Veritabanı bellekte tutulur, bu yüzden servis yeniden başlatılınca veriler ilk haline döner.
+
+## Mağazada neler var?
+
+| Ekran | Ne yapılır | Arkasındaki desen |
+|---|---|---|
+| Ana sayfa, akıllı vitrin | Bir ürün seçilir, onu alanların başka neler aldığı ve her önerinin nedeni gösterilir. "Hepsini sepete ekle" ile paket halinde alınabilir. | Strategy + Factory (öneri algoritmaları) |
+| En çok satanlar, katalog | Kategori, arama ve sıralama | Repository |
+| Ürün sayfası | Açıklama, stok, adet seçimi, "Bununla birlikte bakılanlar" | Strategy (otomatik geri düşme zinciri) |
+| Sepet ve ödeme | Kredi kartı, PayPal veya havale seçilir; her yöntemin ödenecek tutarı anında görünür. | Strategy + Factory (ödeme) |
+| Siparişlerim | Sipariş takip çizgisi; yalnızca o durumda izin verilen düğmeler görünür (öde, iptal et, kargoya ver, teslim et). | State |
+| Zil simgesi | Her durum değişikliğinde gelen bildirimler | Observer |
+| Hesap seçici | Üç demo müşteri arasında geçiş | — |
+
+Sunumda gösterilebilecek bazı akışlar:
+- **Kart limiti:** 50.000 TL'nin üzerinde bir sepeti kredi kartıyla ödemeyi deneyin. Banka reddeder ve sipariş "ödeme bekliyor" durumunda kalır. Ardından Siparişlerim sayfasından havaleyle ödeyin.
+- **State kuralı:** Kargodaki bir siparişte "İptal et" düğmesi hiç görünmez. Ödenmiş bir siparişte ise görünür.
+- **Observer:** Bir siparişi iptal edin. Ürünün stoğu geri artar ve zil simgesinde yeni bildirim belirir.
 
 Testleri çalıştırmak için:
 

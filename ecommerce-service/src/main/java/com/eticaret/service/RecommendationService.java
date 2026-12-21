@@ -1,8 +1,8 @@
 package com.eticaret.service;
 
 import com.eticaret.domain.Product;
-import com.eticaret.dto.ProductResponse;
 import com.eticaret.dto.RecommendationResponse;
+import com.eticaret.dto.RecommendationResponse.RecommendedProduct;
 import com.eticaret.pattern.recommendation.RecommendationContext;
 import com.eticaret.pattern.recommendation.RecommendationStrategyFactory;
 import com.eticaret.pattern.recommendation.RecommendationType;
@@ -44,7 +44,7 @@ public class RecommendationService {
         RecommendationContext context = new RecommendationContext(productId, limit);
         List<RecommendationType> chain = type != null ? List.of(type) : FALLBACK_CHAIN;
 
-        Map<Long, Product> collected = new LinkedHashMap<>();
+        Map<Long, RecommendedProduct> collected = new LinkedHashMap<>();
         List<RecommendationType> used = new ArrayList<>();
         for (RecommendationType t : chain) {
             if (collected.size() >= limit) {
@@ -56,14 +56,13 @@ public class RecommendationService {
                     break;
                 }
                 if (!p.getId().equals(productId)) {
-                    collected.putIfAbsent(p.getId(), p);
+                    collected.putIfAbsent(p.getId(), RecommendedProduct.of(p, t));
                 }
             }
             if (collected.size() > before) {
                 used.add(t);
             }
         }
-        return new RecommendationResponse(used,
-                collected.values().stream().map(ProductResponse::from).toList());
+        return new RecommendationResponse(used, List.copyOf(collected.values()));
     }
 }
