@@ -1,0 +1,1 @@
+# akilli-e-ticaret-platformu
