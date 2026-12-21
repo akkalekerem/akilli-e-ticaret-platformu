@@ -104,7 +104,7 @@ GEMINI_API_KEY=AIza...buraya-anahtariniz java -jar ecommerce-service/target/ecom
 | `AI_PROVIDER` | `gemini` | `claude` yapılırsa Anthropic Claude kullanılır. |
 | `ANTHROPIC_API_KEY` | (boş) | Claude anahtarı (ücretli, https://console.anthropic.com). |
 | `CLAUDE_MODEL` | `claude-opus-5-5` | Claude modeli. |
-| `AI_TIMEOUT_SECONDS` | `25` | Modelden yanıt bekleme süresi. |
+| `AI_TIMEOUT_SECONDS` | `40` | Modelden yanıt bekleme süresi. |
 
 Anahtar geçersizse ya da internet yoksa rozet "anahtarı geçersiz / yanıt vermedi · kurallı aramaya geçildi" der, mağaza kurallı yöntemle çalışmaya devam eder ve bir dakika sonra yapay zekâyı yeniden dener. Ayrıntılar (prompt yapısı, değerlendirme ölçütleri): [docs/TASARIM.md, bölüm 12](docs/TASARIM.md#12-yapay-zekâ-entegrasyonu-llm).
 

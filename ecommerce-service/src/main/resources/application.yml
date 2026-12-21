@@ -28,7 +28,7 @@ springdoc:
 # Anahtar yoksa yapay zekâ özellikleri kendiliğinden kapanır ve sistem kurallı moda düşer.
 ai:
   provider: ${AI_PROVIDER:gemini}            # gemini | claude
-  timeout-seconds: ${AI_TIMEOUT_SECONDS:25}
+  timeout-seconds: ${AI_TIMEOUT_SECONDS:40}
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:auto}              # auto: anahtarın erişebildiği en güncel Flash modeli seçilir

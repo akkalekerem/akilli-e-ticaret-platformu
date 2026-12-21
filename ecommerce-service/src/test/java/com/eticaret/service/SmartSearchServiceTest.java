@@ -89,6 +89,14 @@ class SmartSearchServiceTest {
     }
 
     @Test
+    void everydayWordsLikePcAndGameFindTheLaptop() {
+        SmartSearchResponse r = service(FakeLlmClient.failing()).search("okul ve oyun oynamak için PC arıyorum");
+        assertThat(r.items()).isNotEmpty();
+        assertThat(r.items().get(0).id()).isEqualTo(1L);
+        assertThat(r.items().get(0).reason()).contains("pc");
+    }
+
+    @Test
     void onlyBudgetGivenListsWhatFits() {
         SmartSearchResponse r = service(FakeLlmClient.failing()).search("3000 TL");
         assertThat(r.items()).extracting(Hit::id).containsExactly(2L, 3L);

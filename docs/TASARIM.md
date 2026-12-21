@@ -592,7 +592,7 @@ Modelin cevabı doğrudan kullanıcıya gösterilmez; önce kodla doğrulanır:
 
 Ayrıca sistem **yapay zekâ olmadan da tam çalışır**:
 - Anahtar yoksa hiç çağrı yapılmaz (`mode: RULES`).
-- Çağrı hata verirse (internet yok, kota doldu, anahtar geçersiz) o istek kurallı yöntemle yanıtlanır ve yapay zekâ **1 dakika** dinlendirilir (`mode: PAUSED`). Böylece internet yokken her sayfa 25 saniye beklemez.
+- Çağrı hata verirse (internet yok, kota doldu, anahtar geçersiz) o istek kurallı yöntemle yanıtlanır ve yapay zekâ **1 dakika** dinlendirilir (`mode: PAUSED`). Böylece internet yokken her sayfa uzun süre beklemez.
 - Öneriler ürün başına **önbelleğe** alınır; aynı ürün sayfası tekrar açıldığında model yeniden çağrılmaz (hız + ücretsiz kotanın korunması).
 - Claude'da model bir isteği güvenlik nedeniyle reddederse, sunucu tarafı yedek model (`fallbacks: default`) isteği otomatik olarak yeniden dener.
 
@@ -604,7 +604,7 @@ Ayrıca sistem **yapay zekâ olmadan da tam çalışır**:
 | **Kısıtlara uyum** | Bütçe belirtilen isteklerde bütçeyi aşan öneri oranı | Kodla sıfıra indirilir (aşanlar elenir), test edilir. |
 | **İlgililik** | Örnek istek seti (ör. 20 cümle) için ilk 3 sonuçta en az bir doğru ürün var mı? (top-3 isabet) | Elle değerlendirme: aynı istekler kurallı mod ve yapay zekâ modunda çalıştırılıp karşılaştırılır. |
 | **Gerekçe kalitesi** | Gerekçe ürünün gerçek bir özelliğine mi dayanıyor? (1–3 puan) | Elle, örnek set üzerinde. |
-| **Gecikme** | Yanıt süresi | Arama modele ve ağa bağlı olarak birkaç saniye sürebilir; arayüz bu sırada "Düşünüyor…" gösterir. Öneriler ilk çağrıdan sonra önbellekten gelir. Zaman aşımı 25 sn. |
+| **Gecikme** | Yanıt süresi | Arama modele ve ağa bağlı olarak birkaç saniye sürebilir; arayüz bu sırada "Düşünüyor…" gösterir. Öneriler ilk çağrıdan sonra önbellekten gelir. Zaman aşımı 40 sn. |
 | **Dayanıklılık** | Anahtar yok / internet yok / geçersiz anahtar durumlarında sayfa çalışıyor mu? | `AssistantIntegrationTest`, `AiAssistantTest` ve elle deneme: geçersiz anahtarla Gemini'nin 400 hatası okunup kurallı moda geçildi. |
 
 ### 12.6 Sequence Diyagramı: Doğal dille arama

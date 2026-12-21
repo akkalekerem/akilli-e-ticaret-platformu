@@ -245,6 +245,9 @@ function assistantResultHtml() {
       <p><span class="answer-by ${result.mode === 'AI' ? 'by-ai' : ''}">${by}</span>${esc(result.summary)}</p>
       <button type="button" class="btn btn-ghost btn-sm" data-assistant-clear>Temizle</button>
     </div>
+    ${result.mode === 'RULES' && state.ai?.lastError ? `
+      <p class="ai-error"><strong>${esc(PROVIDERS[state.ai.provider] ?? state.ai.provider)} hata verdi, bu yüzden kurallı arama yapıldı.</strong>
+      Hata mesajı: <code>${esc(state.ai.lastError)}</code></p>` : ''}
     ${result.items.length ? `<ul class="product-grid assistant-grid">
       ${result.items.map((h) => productCard(product(h.id) ?? h, null, h.reason)).join('')}
     </ul>` : ''}`;
@@ -261,8 +264,8 @@ async function runAssistant(query) {
     state.assistant.error = e.message;
   }
   state.assistant.busy = false;
+  await refreshAiStatus();   // ör. yapay zekâ hata verdiyse rozet ve hata mesajı güncellenir
   paintAssistant();
-  refreshAiStatus();   // ör. yapay zekâ hata verdiyse rozet "kurallı" olur
 }
 
 function paintAssistant() {

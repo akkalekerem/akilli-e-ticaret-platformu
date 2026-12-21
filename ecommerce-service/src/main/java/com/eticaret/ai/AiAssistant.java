@@ -18,7 +18,7 @@ import java.util.Optional;
  *  - Anahtar yoksa hiç çağrı yapmamak (sistem kurallı modda çalışır).
  *  - Hata olursa uygulamayı düşürmemek: boş sonuç döner, çağıran kurallı yönteme geçer.
  *  - Art arda hata alınırsa kısa bir süre (1 dk) yapay zekâyı denememek; böylece
- *    internet yokken her sayfa açılışı 25 saniye beklemez.
+ *    internet yokken her sayfa açılışı uzun süre beklemez.
  *  - Modelin döndürdüğü metni JSON olarak ayrıştırmak.
  */
 @Component

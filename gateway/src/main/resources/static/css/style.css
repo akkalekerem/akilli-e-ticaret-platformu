@@ -854,3 +854,9 @@ img, svg { display: block; max-width: 100%; }
   .assistant-examples li:nth-child(n+3) { display: none; }
   .example-chip { text-align: left; }
 }
+
+.ai-error {
+  margin: -.3rem 0 1rem; padding: .7rem .9rem; border-radius: var(--r-md);
+  background: var(--saffron-tint); color: #5C4100; font-size: var(--t-sm); line-height: 1.5;
+}
+.ai-error code { word-break: break-word; }

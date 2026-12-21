@@ -140,7 +140,7 @@ public class SmartSearchService {
     // ---------------------------------------------------------------- kurallı yedek
 
     SmartSearchResponse searchWithRules(String query, List<Product> catalog, BigDecimal budget) {
-        List<String> stems = keywords(query);
+        Map<String, List<String>> keywords = keywords(query);
         record Scored(Product product, int score, List<String> matched) {
         }
         List<Scored> scored = new ArrayList<>();
@@ -153,12 +153,13 @@ public class SmartSearchService {
             List<String> descWords = words(p.getDescription());
             int score = 0;
             List<String> matched = new ArrayList<>();
-            for (String stem : stems) {
-                int s = (matches(nameWords, stem) ? 3 : 0) + (matches(categoryWords, stem) ? 2 : 0)
-                        + (matches(descWords, stem) ? 1 : 0);
+            for (var keyword : keywords.entrySet()) {
+                List<String> stems = keyword.getValue();
+                int s = (matchesAny(nameWords, stems) ? 3 : 0) + (matchesAny(categoryWords, stems) ? 2 : 0)
+                        + (matchesAny(descWords, stems) ? 1 : 0);
                 if (s > 0) {
                     score += s;
-                    matched.add(stem);
+                    matched.add(keyword.getKey());
                 }
             }
             scored.add(new Scored(p, score, matched));
@@ -173,10 +174,8 @@ public class SmartSearchService {
         List<Hit> hits;
         String summary;
         if (!matches.isEmpty()) {
-            List<String> queryWords = words(query);
             hits = matches.stream().map(s -> Hit.of(s.product(), "Yazdığın \""
-                    + s.matched().stream().map(stem -> original(queryWords, stem)).collect(Collectors.joining("\", \""))
-                    + "\" ile eşleşiyor" + budgetText)).toList();
+                    + String.join("\", \"", s.matched()) + "\" ile eşleşiyor" + budgetText)).toList();
             summary = "Yazdıklarındaki anahtar kelimelere göre " + hits.size() + " ürün buldum"
                     + (budget == null ? "." : ", hepsi " + money(budget) + " ve altında.");
         } else if (budget != null) {
@@ -210,18 +209,52 @@ public class SmartSearchService {
         return Optional.empty();
     }
 
-    /** Anahtar kelimeleri kök benzeri kısa biçimlerine indirir: "kulaklığı" -> "kulak", "kitap" -> "kita". */
-    static List<String> keywords(String query) {
-        return words(query).stream()
-                .filter(w -> w.length() >= 3 && !STOP_WORDS.contains(w) && !w.chars().allMatch(Character::isDigit))
-                .filter(w -> !w.matches("\\d+\\p{L}*|tl|bin\\p{L}*|lira\\p{L}*"))
-                .map(w -> w.substring(0, w.length() >= 6 ? 5 : Math.min(w.length(), 4)))
-                .distinct().toList();
-    }
+    /**
+     * Kurallı aramanın "eş anlamlılar sözlüğü": kullanıcı "PC" ya da "oyun" yazınca
+     * katalogda geçen kelimelere (bilgisayar, monitör, klavye...) de bakılır.
+     * Sol taraf, sorgudaki kelimenin başlangıcıdır; sağ taraf ürünlerde aranacak köklerdir.
+     */
+    static final Map<List<String>, List<String>> SYNONYMS = Map.ofEntries(
+            Map.entry(List.of("pc", "bilgisayar", "laptop", "notebook", "dizüstü", "computer"),
+                    List.of("bilgi", "dizüs", "lapto")),
+            Map.entry(List.of("oyun", "oyna", "gaming", "game"),
+                    List.of("bilgi", "monit", "klavy", "mouse", "kulak")),
+            Map.entry(List.of("okul", "ders", "üniversite", "öğrenci", "ödev", "sınav"),
+                    List.of("ders", "bilgi", "table", "çanta")),
+            Map.entry(List.of("müzik", "şarkı", "podcast", "sessiz", "gürültü", "dikkat"),
+                    List.of("kulak", "gürül")),
+            Map.entry(List.of("yazılım", "kod", "program"),
+                    List.of("yazıl", "kod", "mimar", "refac", "tasar")),
+            Map.entry(List.of("telefon", "cep"), List.of("telef")),
+            Map.entry(List.of("masa"), List.of("monit", "klavy", "mouse", "hub")),
+            Map.entry(List.of("şarj", "pil"), List.of("power", "pil")),
+            Map.entry(List.of("toplantı", "online", "görüntülü"), List.of("kamer", "web")));
 
-    /** Kökü ("bilgi") kullanıcının yazdığı kelimeye ("bilgisayar") geri çevirir. */
-    private static String original(List<String> queryWords, String stem) {
-        return queryWords.stream().filter(w -> w.startsWith(stem)).findFirst().orElse(stem);
+    /**
+     * Sorgudaki her anlamlı kelime için aranacak kökleri çıkarır.
+     * Anahtar: kullanıcının yazdığı kelime (gerekçede gösterilir); değer: kökler.
+     * "kulaklığı" -> [kulak], "PC" -> [bilgi, dizüs, lapto].
+     */
+    static Map<String, List<String>> keywords(String query) {
+        Map<String, List<String>> result = new LinkedHashMap<>();
+        for (String w : words(query)) {
+            if (STOP_WORDS.contains(w) || w.matches("\\d+\\p{L}*|tl|bin\\p{L}*|lira\\p{L}*")) {
+                continue;
+            }
+            List<String> stems = new ArrayList<>();
+            if (w.length() >= 3) {
+                stems.add(w.substring(0, w.length() >= 6 ? 5 : Math.min(w.length(), 4)));
+            }
+            SYNONYMS.forEach((triggers, extra) -> {
+                if (triggers.stream().anyMatch(w::startsWith)) {
+                    extra.stream().filter(e -> !stems.contains(e)).forEach(stems::add);
+                }
+            });
+            if (!stems.isEmpty()) {
+                result.putIfAbsent(w, stems);
+            }
+        }
+        return result;
     }
 
     private static List<String> words(String text) {
@@ -231,8 +264,8 @@ public class SmartSearchService {
         return List.of(text.toLowerCase(TR).split("[^\\p{L}\\p{N}]+")).stream().filter(w -> !w.isBlank()).toList();
     }
 
-    private static boolean matches(List<String> words, String stem) {
-        return words.stream().anyMatch(w -> w.startsWith(stem));
+    private static boolean matchesAny(List<String> words, List<String> stems) {
+        return words.stream().anyMatch(w -> stems.stream().anyMatch(w::startsWith));
     }
 
     private static boolean overBudget(Product p, BigDecimal budget) {

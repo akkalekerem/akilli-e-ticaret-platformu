@@ -11,7 +11,7 @@ public record AiProperties(String provider, Integer timeoutSeconds, Gemini gemin
 
     public AiProperties {
         provider = provider == null || provider.isBlank() ? "gemini" : provider.trim().toLowerCase();
-        timeoutSeconds = timeoutSeconds == null ? 25 : timeoutSeconds;
+        timeoutSeconds = timeoutSeconds == null ? 40 : timeoutSeconds;
         gemini = gemini == null ? new Gemini(null, null, null) : gemini;
         claude = claude == null ? new Claude(null, null) : claude;
     }

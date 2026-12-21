@@ -81,10 +81,10 @@ public class GeminiClient implements LlmClient {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("systemInstruction", Map.of("parts", List.of(Map.of("text", systemPrompt))));
         body.put("contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", userPrompt)))));
+        // maxOutputTokens verilmez: "düşünen" modellerde düşünme de bu sınıra sayılır ve cevap yarıda kalabilir.
         body.put("generationConfig", Map.of(
                 "responseMimeType", "application/json",
-                "responseJsonSchema", jsonSchema,
-                "maxOutputTokens", 8192));
+                "responseJsonSchema", jsonSchema));
 
         JsonNode response;
         try {
