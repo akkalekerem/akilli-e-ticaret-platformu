@@ -4,12 +4,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
-import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -53,9 +52,14 @@ public class GeminiClient implements LlmClient {
         }
     }
 
-    private static JdkClientHttpRequestFactory requestFactory(Duration timeout) {
-        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(client);
+    /**
+     * Klasik HttpURLConnection (HTTP/1.1) kullanılır. Java'nın yeni HttpClient'ı HTTP/2 ile
+     * bağlanır; bazı ev ağlarında / antivirüs yazılımlarında bu bağlantı kesilip
+     * "Request cancelled" hatası verebiliyor.
+     */
+    private static SimpleClientHttpRequestFactory requestFactory(Duration timeout) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(10));
         factory.setReadTimeout(timeout);
         return factory;
     }
@@ -98,7 +102,7 @@ public class GeminiClient implements LlmClient {
         } catch (RestClientResponseException e) {
             throw new LlmException("Gemini " + e.getStatusCode().value() + " döndü: " + shortError(e));
         } catch (RestClientException e) {
-            throw new LlmException("Gemini'ye ulaşılamadı: " + e.getMostSpecificCause().getMessage(), e);
+            throw new LlmException("Gemini'ye ulaşılamadı: " + describe(e), e);
         }
         return extractText(response);
     }
@@ -168,8 +172,20 @@ public class GeminiClient implements LlmClient {
         } catch (RestClientResponseException e) {
             throw new LlmException("Gemini model listesi alınamadı (" + e.getStatusCode().value() + "): " + shortError(e));
         } catch (RestClientException e) {
-            throw new LlmException("Gemini'ye ulaşılamadı: " + e.getMostSpecificCause().getMessage(), e);
+            throw new LlmException("Gemini'ye ulaşılamadı: " + describe(e), e);
         }
+    }
+
+    /** Ağ hatasını okunur hale getirir: zaman aşımı, DNS, bağlantı reddi... */
+    private static String describe(RestClientException e) {
+        Throwable cause = e.getMostSpecificCause();
+        if (cause instanceof java.net.SocketTimeoutException) {
+            return "zaman aşımı (model geç yanıt verdi ya da bağlantı yavaş)";
+        }
+        if (cause instanceof java.net.UnknownHostException) {
+            return "adres bulunamadı (internet bağlantısını kontrol edin)";
+        }
+        return cause.getClass().getSimpleName() + ": " + cause.getMessage();
     }
 
     static boolean isStableFlash(String name) {
