@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Akıllı E-Ticaret Platformu - Final Raporu</title>
 <style>
-  html { font-family: "Liberation Serif", "DejaVu Serif", serif; font-size: 10.5pt; line-height: 1.4; color: #111; }
+  html { font-family: "Liberation Serif", "DejaVu Serif", serif; font-size: 10pt; line-height: 1.35; color: #111; }
   body { margin: 0; }
   h1, h2, h3 { font-family: "Inter", "Liberation Sans", sans-serif; color: #12324f; line-height: 1.2; }
   h2 { font-size: 15pt; margin: 16pt 0 8pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #12324f; break-after: avoid; }
@@ -14,15 +14,15 @@
   .section > h2:first-child { margin-top: 0; }
   ul, ol { margin: 0 0 6pt; padding-left: 18pt; }
   li { margin-bottom: 2pt; }
-  table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9.5pt; break-inside: avoid; }
-  th, td { border: 0.6pt solid #8a99a8; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  table { border-collapse: collapse; width: 100%; margin: 3pt 0 6pt; font-size: 9pt; break-inside: avoid; }
+  th, td { border: 0.6pt solid #8a99a8; padding: 2pt 5pt; vertical-align: top; text-align: left; }
   th { background: #e6edf4; font-family: "Inter", sans-serif; font-weight: 600; }
   td.n, th.n { text-align: right; }
   caption { caption-side: top; text-align: left; font-size: 9.5pt; font-style: italic; margin-bottom: 2pt; }
   figure { margin: 6pt 0 10pt; text-align: center; break-inside: avoid; }
   figure img { max-width: 100%; border: 0.5pt solid #ccd; }
   figcaption { font-size: 9.5pt; font-style: italic; margin-top: 3pt; }
-  pre { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 8.2pt; line-height: 1.35; background: #f5f7fa; border-left: 2.5pt solid #12324f; padding: 5pt 7pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
+  pre { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 7.8pt; line-height: 1.35; background: #f5f7fa; border-left: 2.5pt solid #12324f; padding: 5pt 7pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
   code { font-family: "JetBrains Mono", monospace; font-size: 9pt; }
   .meta { font-size: 9.5pt; background: #f3f6f9; padding: 4pt 7pt; margin: 0 0 6pt; }
   .cover { height: 250mm; display: flex; flex-direction: column; text-align: center; font-family: "Inter", sans-serif; }
@@ -67,13 +67,13 @@
   <div><span>1. Giriş ve Problem Tanımı</span><span>3</span></div>
   <div><span>2. Gereksinimler ve Değişim Senaryoları</span><span>3</span></div>
   <div><span>3. Mimari Tasarım</span><span>4</span></div>
-  <div><span>4. Desenlerin Kullanımı</span><span>5</span></div>
-  <div><span>5. Uygulama</span><span>13</span></div>
-  <div><span>6. Kalite Değerlendirmesi</span><span>14</span></div>
-  <div><span>7. Tartışma</span><span>17</span></div>
-  <div><span>8. Sonuç ve Gelecek Çalışmalar</span><span>18</span></div>
-  <div><span>9. Kaynakça</span><span>18</span></div>
-  <div><span>Ekler (A: Ekran görüntüleri, B: Kurulum, C: Yapay zekâ kullanım beyanı, D: Demo videosu planı)</span><span>18</span></div>
+  <div><span>4. Desenlerin Kullanımı</span><span>4</span></div>
+  <div><span>5. Uygulama</span><span>11</span></div>
+  <div><span>6. Kalite Değerlendirmesi</span><span>12</span></div>
+  <div><span>7. Tartışma</span><span>14</span></div>
+  <div><span>8. Sonuç ve Gelecek Çalışmalar</span><span>15</span></div>
+  <div><span>9. Kaynakça</span><span>15</span></div>
+  <div><span>Ekler (A: Ekran görüntüleri, B: Kurulum, C: Yapay zekâ kullanım beyanı, D: Demo videosu planı)</span><span>15</span></div>
 </div>
 </div>
 
@@ -184,7 +184,7 @@ PaymentResult result = strategy.pay(order.getTotalAmount());         // Strategy
 if (!result.success()) throw new PaymentFailedException(result.message());
 order.pay(method, result.transactionId(), result.amountCharged());   // State
 eventPublisher.publish(new OrderEvent(OrderEventType.PAID, order));  // Observer</pre>
-<figure><img src="../diagrams/4-sequence-odeme.png" style="width:72%"><figcaption>Şekil 3. Sipariş ödeme sıralama diyagramı (sequence diagram).</figcaption></figure>
+<figure><img src="../diagrams/4-sequence-odeme.png" style="width:62%"><figcaption>Şekil 3. Sipariş ödeme sıralama diyagramı (sequence diagram).</figcaption></figure>
 
 <h3>4.2 Strategy: Ürün önerileri (yapay zekâ dahil)</h3>
 <p class="meta"><b>Aile:</b> Davranışsal · <b>Senaryo:</b> S2 · <b>Paket:</b> <code>pattern.recommendation</code></p>
@@ -221,8 +221,8 @@ eventPublisher.publish(new OrderEvent(OrderEventType.PAID, order));  // Observer
 <li><i>Spring Statemachine kütüphanesi:</i> Beş durumlu bir sistem için fazla ağır ve öğrenmesi uzun.</li>
 </ul>
 <p>State deseninde her durum ayrı ayrı test edilebilmiştir (<code>OrderStateTest</code>).</p>
-<figure><img src="img/p3-state.png" style="width:100%"><figcaption>Şekil 5. State sınıf diyagramı.</figcaption></figure>
-<figure><img src="../diagrams/3-siparis-durum-diyagrami.png" style="height:70mm"><figcaption>Şekil 6. Sipariş durum diyagramı (state diagram).</figcaption></figure>
+<figure><img src="img/p3-state.png" style="width:88%"><figcaption>Şekil 5. State sınıf diyagramı.</figcaption></figure>
+<figure><img src="../diagrams/3-siparis-durum-diyagrami.png" style="height:58mm"><figcaption>Şekil 6. Sipariş durum diyagramı (state diagram).</figcaption></figure>
 <table>
 <caption>Tablo 4. GoF rollerinin projedeki karşılığı (State)</caption>
 <tr><th style="width:30%">GoF rolü</th><th>Projedeki sınıf</th></tr>
@@ -250,7 +250,7 @@ public void ship() { getState().ship(this); }</pre>
 <li><i>Spring’in hazır olay sistemi</i> (<code>ApplicationEventPublisher</code> ve <code>@EventListener</code>): Aynı işi yapar ve gerçek projelerde tercih edilebilir. Ama desenin parçalarını gizlediği için, ders kapsamında deseni açıkça yazmak tercih edildi.</li>
 <li><i>Mesaj kuyruğu</i> (Kafka, RabbitMQ): Tek servisli bir sistem için gereksiz derecede karmaşık olurdu.</li>
 </ul>
-<figure><img src="img/p4-observer.png" style="width:95%"><figcaption>Şekil 7. Observer sınıf diyagramı.</figcaption></figure>
+<figure><img src="img/p4-observer.png" style="width:85%"><figcaption>Şekil 7. Observer sınıf diyagramı.</figcaption></figure>
 <table>
 <caption>Tablo 5. GoF rollerinin projedeki karşılığı (Observer)</caption>
 <tr><th style="width:30%">GoF rolü</th><th>Projedeki sınıf</th></tr>
@@ -305,13 +305,13 @@ public void onOrderEvent(OrderEvent event) {
     return !preferred.isConfigured() &amp;&amp; other.isConfigured() ? other : preferred;
 }</pre>
 <p>Akıllı aramanın baştan sona akışı Şekil 9’dadır. Modelin önerdiği ürün katalogda yoksa, stokta değilse veya bütçeyi aşıyorsa listeden çıkarılır (NFR3). Model hata verirse kurallı aramaya geçilir (NFR2).</p>
-<figure><img src="../diagrams/6-sequence-akilli-arama.png" style="width:66%"><figcaption>Şekil 9. Akıllı arama sıralama diyagramı.</figcaption></figure>
+<figure><img src="../diagrams/6-sequence-akilli-arama.png" style="width:58%"><figcaption>Şekil 9. Akıllı arama sıralama diyagramı.</figcaption></figure>
 
 <h3>4.6 Repository ve API Gateway (mimari desenler)</h3>
 <p class="meta"><b>Repository:</b> Fowler’ın kurumsal uygulama desenleri · <b>API Gateway:</b> mikroservis mimari deseni · <b>Senaryolar:</b> S6, S7</p>
 <p><b>Repository:</b> Servisler veritabanına doğrudan SQL yazarak değil, <code>JpaRepository</code>’den türeyen arayüzler üzerinden erişir (<code>ProductRepository</code>, <code>OrderRepository</code> gibi). Bu arayüzlerin içini Spring Data uygulama çalışırken kendisi yazar. Özel sorgular metot adıyla (<code>findByCategoryIgnoreCase</code>) ya da <code>@Query</code> ile tanımlanır. Böylece veritabanı H2’den PostgreSQL’e geçirilirken sadece bağlantı ayarı değişir. Diğer yol olarak <code>JdbcTemplate</code> ile elle SQL yazmak düşünüldü. Ama her sorgu için ayrı dönüştürme kodu gerektirdiği için seçilmedi.</p>
 <p><b>API Gateway:</b> Tarayıcı sadece 8080 portunu bilir. Kimlik kontrolü ve istek kaydı tek bir yerde yapılır. İleride ödeme veya öneri ayrı bir servise taşınırsa (S7), sadece gateway’e yeni bir yönlendirme eklenir. Diğer yol tarayıcının servislere doğrudan bağlanmasıydı. Bu durumda kimlik kontrolü ve servis adresleri her istemcide ayrı ayrı tutulmak zorunda kalırdı.</p>
-<figure><img src="img/p8-repository.png" style="width:72%"><figcaption>Şekil 10. Repository sınıf diyagramı.</figcaption></figure>
+<figure><img src="img/p8-repository.png" style="width:60%"><figcaption>Şekil 10. Repository sınıf diyagramı.</figcaption></figure>
 <table>
 <caption>Tablo 7. Desen rollerinin projedeki karşılığı (Repository / Gateway)</caption>
 <tr><th style="width:30%">Desen rolü</th><th>Projedeki karşılığı</th></tr>
@@ -468,9 +468,9 @@ public SmartSearchResponse search(String query) {
 <div class="flow">
 <h2>Ek A. Ekran Görüntüleri</h2>
 <figure><img src="img/08-gemini-arama.png" style="width:82%"><figcaption>Şekil A.1. Yapay zekâ açıkken arama: kullanıcı isteğini kendi cümlesiyle yazıyor, Gemini uygun ürünü seçiyor ve nedenini açıklıyor.</figcaption></figure>
-<figure><img src="img/04-urun-sayfasi.png" style="width:74%"><figcaption>Şekil A.2. Ürün sayfası ve öneriler (Strategy).</figcaption></figure>
-<figure><img src="img/05-odeme.png" style="width:74%"><figcaption>Şekil A.3. Ödeme yöntemi seçimi (Strategy).</figcaption></figure>
-<figure><img src="img/06-siparislerim.png" style="width:74%"><figcaption>Şekil A.4. Siparişlerim: siparişin durumu ve yapılabilecek işlemler (State).</figcaption></figure>
+<figure><img src="img/04-urun-sayfasi.png" style="width:72%"><figcaption>Şekil A.2. Ürün sayfası ve öneriler (Strategy).</figcaption></figure>
+<figure><img src="img/05-odeme.png" style="width:72%"><figcaption>Şekil A.3. Ödeme yöntemi seçimi (Strategy).</figcaption></figure>
+<figure><img src="img/06-siparislerim.png" style="width:72%"><figcaption>Şekil A.4. Siparişlerim: siparişin durumu ve yapılabilecek işlemler (State).</figcaption></figure>
 
 <h2>Ek B. Kurulum Adımları</h2>
 <ol>
@@ -491,6 +491,7 @@ public SmartSearchResponse search(String query) {
 <tr><td>Google Gemini</td><td>Uygulamanın kendisi (asistan ve öneri)</td><td>Raporun yazımında kullanılmadı. Sitenin bir parçası olarak kullanıcı isteklerini anlamak için çağrılan bir servistir.</td></tr>
 </table>
 <p class="small">Tasarım kararlarından, desenlerin seçiminden ve sonuçların doğruluğundan öğrenci sorumludur.</p>
+
 
 <h2>Ek D. Demo Videosu Planı (3–5 dakika)</h2>
 <table>
