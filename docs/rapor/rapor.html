@@ -6,7 +6,7 @@
 <style>
   html { font-family: "Liberation Serif", "DejaVu Serif", serif; font-size: 11pt; line-height: 1.4; color: #111; }
   body { margin: 0; }
-  h1, h2, h3 { font-family: "Inter", "Liberation Sans", sans-serif; color: #111; line-height: 1.2; }
+  h1, h2, h3 {  color: #111; line-height: 1.2; }
   h2 { font-size: 15pt; margin: 16pt 0 8pt; break-after: avoid; }
   h3 { font-size: 12pt; margin: 12pt 0 5pt; break-after: avoid; }
   p { margin: 0 0 6pt; text-align: justify; }
@@ -16,16 +16,18 @@
   li { margin-bottom: 2pt; }
   table { border-collapse: collapse; width: 100%; margin: 3pt 0 6pt; font-size: 9pt; break-inside: avoid; }
   th, td { border: 0.6pt solid #8a99a8; padding: 2pt 5pt; vertical-align: top; text-align: left; }
-  th { background: #eeeeee; font-family: "Inter", sans-serif; font-weight: 600; }
+  th { background: #eeeeee;  font-weight: 600; }
   td.n, th.n { text-align: right; }
-  caption { caption-side: top; text-align: left; font-size: 9.5pt; font-style: italic; margin-bottom: 2pt; }
+  caption { caption-side: top; text-align: left; font-size: 9.5pt; font-style: normal; margin-bottom: 2pt; }
   figure { margin: 6pt 0 10pt; text-align: center; break-inside: avoid; }
   figure img { max-width: 100%; border: 0.5pt solid #ccd; }
-  figcaption { font-size: 9.5pt; font-style: italic; margin-top: 3pt; }
+  figcaption { font-size: 9.5pt; font-style: normal; margin-top: 3pt; }
   pre { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 7.8pt; line-height: 1.35; background: #f6f6f6; border-left: 2.5pt solid #999; padding: 5pt 7pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
-  code { font-family: "JetBrains Mono", monospace; font-size: 9pt; }
+  code { font-family: inherit; font-size: inherit; }
+  pre code { font-family: inherit; font-size: inherit; }
+  i, em { font-style: normal; }
   .meta { font-size: 9.5pt; background: #f4f4f4; padding: 4pt 7pt; margin: 0 0 6pt; }
-  .cover { height: 250mm; display: flex; flex-direction: column; text-align: center; font-family: "Inter", sans-serif; }
+  .cover { height: 250mm; display: flex; flex-direction: column; text-align: center;  }
   .cover .uni { font-size: 13pt; font-weight: 600; color: #111; margin-top: 6mm; line-height: 1.5; }
   .cover .course { font-size: 11pt; margin-top: 10mm; }
   .cover .title { font-size: 26pt; font-weight: 800; color: #111; margin-top: 22mm; }
@@ -60,7 +62,7 @@
 <!-- ============================== ÖZET ============================== -->
 <div class="section">
 <h2>Özet</h2>
-<p>Bu projede “Akıllı Çarşı” adında bir e-ticaret sitesi geliştirilmiştir. Amaç, tasarım desenlerinin (design patterns) gerçek bir uygulamada nasıl kullanıldığını göstermektir. Proje Java 21 ve Spring Boot 3.5 ile yazılmıştır ve iki uygulamadan oluşur: bir API Gateway ve asıl işi yapan bir servis. Ödeme yöntemleri ve ürün önerileri <i>Strategy</i>, bunların seçimi <i>Factory</i>, siparişin durumları <i>State</i>, sipariş sonrası yapılan işler (stok iadesi, bildirim, fatura) <i>Observer</i>, veritabanı erişimi <i>Repository</i>, farklı yapay zekâ servislerinin tek bir arayüzden kullanılması ise <i>Adapter</i> deseniyle yapılmıştır. Hangi desenin nerede kullanılacağına, projenin başında yazılan “ileride hangi değişiklikler kolay yapılabilmeli?” sorusunun cevaplarına bakılarak karar verilmiştir. Sitenin akıllı tarafında Google Gemini modeli kullanılır: kullanıcı ne aradığını kendi cümlesiyle yazar, model uygun ürünleri seçer ve neden seçtiğini açıklar. Modelin önerdiği ürünler katalog, stok ve bütçeye göre kontrol edilir. Model çalışmazsa site kurallara dayalı aramayla çalışmaya devam eder. Kod kalitesi; karmaşıklık, bakım kolaylığı, kalıtım derinliği ve sınıflar arası bağımlılık ölçümleriyle incelenmiştir. Ölçümler arama servisinin fazla büyüdüğünü göstermiş, bu servis Strategy desenine göre yeniden düzenlenerek 199 satırdan 24 satıra indirilmiştir. Projede 40 otomatik test vardır ve kodun %81,6’sı testlerle çalıştırılmaktadır.</p>
+<p>Bu projede “Akıllı Çarşı” adında bir e-ticaret sitesi geliştirilmiştir. Amaç, tasarım desenlerinin (design patterns) gerçek bir uygulamada nasıl kullanıldığını göstermektir. Proje Java 21 ve Spring Boot 3.5 ile yazılmıştır ve iki uygulamadan oluşur: bir API Gateway ve asıl işi yapan bir servis. Ödeme yöntemleri ve ürün önerileri Strategy, bunların seçimi Factory, siparişin durumları State, sipariş sonrası yapılan işler (stok iadesi, bildirim, fatura) Observer, veritabanı erişimi Repository, farklı yapay zekâ servislerinin tek bir arayüzden kullanılması ise Adapter deseniyle yapılmıştır. Hangi desenin nerede kullanılacağına, projenin başında yazılan “ileride hangi değişiklikler kolay yapılabilmeli?” sorusunun cevaplarına bakılarak karar verilmiştir. Sitenin akıllı tarafında Google Gemini modeli kullanılır: kullanıcı ne aradığını kendi cümlesiyle yazar, model uygun ürünleri seçer ve neden seçtiğini açıklar. Modelin önerdiği ürünler katalog, stok ve bütçeye göre kontrol edilir. Model çalışmazsa site kurallara dayalı aramayla çalışmaya devam eder. Kod kalitesi; karmaşıklık, bakım kolaylığı, kalıtım derinliği ve sınıflar arası bağımlılık ölçümleriyle incelenmiştir. Ölçümler arama servisinin fazla büyüdüğünü göstermiş, bu servis Strategy desenine göre yeniden düzenlenerek 199 satırdan 24 satıra indirilmiştir. Projede 40 otomatik test vardır ve kodun %81,6’sı testlerle çalıştırılmaktadır.</p>
 <p><b>Anahtar Kelimeler:</b> tasarım desenleri, Strategy, State, Observer, Adapter, Spring Boot, e-ticaret, yapay zekâ, yazılım ölçümleri, yeniden düzenleme (refactoring)</p>
 
 <h3>İçindekiler</h3>
@@ -68,12 +70,12 @@
   <div><span>1. Giriş ve Problem Tanımı</span><span>3</span></div>
   <div><span>2. Gereksinimler ve Değişim Senaryoları</span><span>3</span></div>
   <div><span>3. Mimari Tasarım</span><span>4</span></div>
-  <div><span>4. Desenlerin Kullanımı</span><span>5</span></div>
-  <div><span>5. Uygulama</span><span>12</span></div>
+  <div><span>4. Desenlerin Kullanımı</span><span>4</span></div>
+  <div><span>5. Uygulama</span><span>11</span></div>
   <div><span>6. Kalite Değerlendirmesi</span><span>12</span></div>
-  <div><span>7. Tartışma</span><span>15</span></div>
+  <div><span>7. Tartışma</span><span>14</span></div>
   <div><span>8. Sonuç ve Gelecek Çalışmalar</span><span>15</span></div>
-  <div><span>9. Kaynakça</span><span>16</span></div>
+  <div><span>9. Kaynakça</span><span>15</span></div>
   <div><span>Ekler (A: Ekran görüntüleri, B: Kurulum, C: Yapay zekâ kullanım beyanı)</span><span>16</span></div>
 </div>
 </div>
@@ -96,7 +98,7 @@
 <tr><td>FR1</td><td>Ürünler listelenebilmeli, kategoriye ve ada göre filtrelenebilmeli, yeni ürün eklenebilmeli.</td></tr>
 <tr><td>FR2</td><td>Müşteri sepetteki ürünlerle sipariş verebilmeli. Stok yetmiyorsa sipariş kabul edilmemeli.</td></tr>
 <tr><td>FR3</td><td>Sipariş kredi kartı, PayPal veya havale ile ödenebilmeli. Her yöntemin kendi kuralı vardır: kartta 50.000 TL limit, PayPal’da %2 komisyon, havalede %3 indirim.</td></tr>
-<tr><td>FR4</td><td>Sipariş sırasıyla <i>Ödeme bekleniyor → Ödendi → Kargoda → Teslim edildi</i> durumlarından geçmeli. Uygun durumlarda iptal edilebilmeli. Kurala aykırı işlemler (örneğin ödenmemiş siparişi kargoya vermek) reddedilmeli.</td></tr>
+<tr><td>FR4</td><td>Sipariş sırasıyla Ödeme bekleniyor → Ödendi → Kargoda → Teslim edildi durumlarından geçmeli. Uygun durumlarda iptal edilebilmeli. Kurala aykırı işlemler (örneğin ödenmemiş siparişi kargoya vermek) reddedilmeli.</td></tr>
 <tr><td>FR5</td><td>Sipariş verildiğinde, ödendiğinde veya iptal edildiğinde otomatik işler yapılmalı: müşteriye bildirim, ödemede fatura, iptalde stoğun geri eklenmesi.</td></tr>
 <tr><td>FR6</td><td>Ürün sayfasında öneriler gösterilmeli: aynı kategoriden ürünler, çok satanlar, birlikte alınanlar ve yapay zekâ önerisi.</td></tr>
 <tr><td>FR7</td><td>Kullanıcı kendi cümlesiyle ürün arayabilmeli. Sistem cümledeki bütçeyi anlamalı ve her ürün için kısa bir açıklama göstermeli.</td></tr>
@@ -157,10 +159,10 @@
 <p><b>Çözüm:</b> Her ödeme yöntemi ayrı bir sınıftır ve <code>PaymentStrategy</code> arayüzünü uygular. <code>PaymentStrategyFactory</code>, Spring’in bulduğu tüm ödeme sınıflarını bir tabloya koyar ve istenen yönteme göre doğru sınıfı verir. Fabrika hiçbir ödeme sınıfının adını bilmez. Yeni bir ödeme sınıfı eklendiğinde fabrikaya kendiliğinden eklenir.</p>
 <p style="break-after:avoid"><b>Düşünülen diğer yollar:</b></p>
 <ul>
-<li><i>switch/if-else:</i> En basit yoldur, ama her yeni yöntemde sipariş servisi değişir. Açık/Kapalı ilkesine uymaz.</li>
-<li><i>Template Method</i> (ortak bir üst sınıf): Ödeme yöntemlerinin ortak bir adım sırası yok, sadece sonuçları farklı. Bu yüzden kalıtım yerine arayüz kullanmak daha uygun bulundu.</li>
+<li>switch/if-else: En basit yoldur, ama her yeni yöntemde sipariş servisi değişir. Açık/Kapalı ilkesine uymaz.</li>
+<li>Template Method (ortak bir üst sınıf): Ödeme yöntemlerinin ortak bir adım sırası yok, sadece sonuçları farklı. Bu yüzden kalıtım yerine arayüz kullanmak daha uygun bulundu.</li>
 </ul>
-<p>Not: Buradaki fabrika, GoF kitabındaki <i>Factory Method</i> deseni değil, daha basit bir Simple Factory’dir. Alt sınıfların nesne üretmesini gerektiren bir durum olmadığı için basit tutulmuştur.</p>
+<p>Not: Buradaki fabrika, GoF kitabındaki Factory Method deseni değil, daha basit bir Simple Factory’dir. Alt sınıfların nesne üretmesini gerektiren bir durum olmadığı için basit tutulmuştur.</p>
 <figure><img src="img/p1-strategy-odeme.png" style="width:100%"><figcaption>Şekil 2. Ödeme için Strategy ve Simple Factory sınıf diyagramı.</figcaption></figure>
 <table>
 <caption>Tablo 2. GoF rollerinin projedeki karşılığı (Strategy / Factory)</caption>
@@ -218,8 +220,8 @@ eventPublisher.publish(new OrderEvent(OrderEventType.PAID, order));  // Observer
 <p><b>Çözüm:</b> Her durum ayrı bir sınıftır ve <code>OrderState</code> arayüzünü uygular. Her sınıf sadece o durumda izin verilen işlemleri yazar. İzin verilmeyen bir işlem istenirse arayüzdeki hazır metot hata verir. Veritabanında sadece durumun adı (<code>OrderStatus</code>) saklanır, durum sınıfı gerektiğinde <code>OrderStates.of(status)</code> ile bulunur. Arayüzdeki <code>allowedActions()</code> metodu, sayfada hangi butonların gösterileceğini de belirler.</p>
 <p style="break-after:avoid"><b>Düşünülen diğer yollar:</b></p>
 <ul>
-<li><i>enum içinde switch:</i> Küçük sistemlerde yeterlidir, ama bütün kurallar tek bir yerde büyür.</li>
-<li><i>Spring Statemachine kütüphanesi:</i> Beş durumlu bir sistem için fazla ağır ve öğrenmesi uzun.</li>
+<li>enum içinde switch: Küçük sistemlerde yeterlidir, ama bütün kurallar tek bir yerde büyür.</li>
+<li>Spring Statemachine kütüphanesi: Beş durumlu bir sistem için fazla ağır ve öğrenmesi uzun.</li>
 </ul>
 <p>State deseninde her durum ayrı ayrı test edilebilmiştir (<code>OrderStateTest</code>).</p>
 <figure><img src="img/p3-state.png" style="width:88%"><figcaption>Şekil 5. State sınıf diyagramı.</figcaption></figure>
@@ -248,8 +250,8 @@ public void ship() { getState().ship(this); }</pre>
 <p><b>Çözüm:</b> <code>OrderEventPublisher</code> (Subject), siparişle ilgilenen sınıfların listesini tutar. Sipariş servisi sadece <code>publish(event)</code> der. Listedeki her sınıf (Observer) olaya bakar ve kendi işini yapar. Bu sınıfları Spring otomatik bulur. İstenirse uygulama çalışırken listeye sınıf eklenip çıkarılabilir.</p>
 <p style="break-after:avoid"><b>Düşünülen diğer yollar:</b></p>
 <ul>
-<li><i>Spring’in hazır olay sistemi</i> (<code>ApplicationEventPublisher</code> ve <code>@EventListener</code>): Aynı işi yapar ve gerçek projelerde tercih edilebilir. Ama desenin parçalarını gizlediği için, ders kapsamında deseni açıkça yazmak tercih edildi.</li>
-<li><i>Mesaj kuyruğu</i> (Kafka, RabbitMQ): Tek servisli bir sistem için gereksiz derecede karmaşık olurdu.</li>
+<li>Spring’in hazır olay sistemi (<code>ApplicationEventPublisher</code> ve <code>@EventListener</code>): Aynı işi yapar ve gerçek projelerde tercih edilebilir. Ama desenin parçalarını gizlediği için, ders kapsamında deseni açıkça yazmak tercih edildi.</li>
+<li>Mesaj kuyruğu (Kafka, RabbitMQ): Tek servisli bir sistem için gereksiz derecede karmaşık olurdu.</li>
 </ul>
 <figure><img src="img/p4-observer.png" style="width:85%"><figcaption>Şekil 7. Observer sınıf diyagramı.</figcaption></figure>
 <table>
@@ -281,8 +283,8 @@ public void onOrderEvent(OrderEvent event) {
 <p><code>AiAssistant</code> ise bir Facade görevi görür. Zaman aşımı, hata olunca 30 saniye bekleme, JSON cevabı okuma ve yapay zekânın açık olup olmadığı bilgisi bu sınıfta toplanmıştır. Arama ve öneri sınıfları sadece bu sınıfı kullanır.</p>
 <p style="break-after:avoid"><b>Düşünülen diğer yollar:</b></p>
 <ul>
-<li><i>Spring AI gibi hazır bir kütüphane:</i> Servis değiştirmeyi kolaylaştırır, ama bu projede iki servisin kendine özgü ayarlarına (Gemini’nin düşünme seviyesi, Claude’un yapılandırılmış çıktısı) doğrudan erişmek gerekiyordu.</li>
-<li><i>Kodun içinde <code>if (provider == "gemini")</code>:</i> Servis değiştirildiğinde onu kullanan tüm sınıfları değiştirmek gerekirdi.</li>
+<li>Spring AI gibi hazır bir kütüphane: Servis değiştirmeyi kolaylaştırır, ama bu projede iki servisin kendine özgü ayarlarına (Gemini’nin düşünme seviyesi, Claude’un yapılandırılmış çıktısı) doğrudan erişmek gerekiyordu.</li>
+<li>Kodun içinde <code>if (provider == "gemini")</code>: Servis değiştirildiğinde onu kullanan tüm sınıfları değiştirmek gerekirdi.</li>
 </ul>
 <p>Adapter sayesinde testlerde internete çıkmayan sahte bir istemci (<code>FakeLlmClient</code>) kullanılabilmiştir (NFR5).</p>
 <figure><img src="img/p5-adapter.png" style="width:100%"><figcaption>Şekil 8. Adapter sınıf diyagramı.</figcaption></figure>
@@ -370,9 +372,9 @@ public void onOrderEvent(OrderEvent event) {
 <p><b>Sorun (code smell):</b> İlk ölçümde <code>SmartSearchService</code> projedeki en karmaşık servis çıktı: 199 satır, toplam karmaşıklık 49, en karmaşık metodu 14 ve 19 farklı sınıfa bağımlı. Sınıf bütçeyi anlama, yapay zekâ araması, kurallı arama ve metin biçimlendirme işlerinin hepsini tek başına yapıyordu. Fowler’ın kitabındaki [3] adlarıyla bu bir Large Class (fazla büyük sınıf) ve Divergent Change (farklı nedenlerle sürekli değişen sınıf) örneğidir. <code>searchWithRules</code> metodu da Long Method (fazla uzun metot) idi.</p>
 <p style="break-after:avoid"><b>Yapılanlar:</b></p>
 <ol>
-<li><i>Extract Class (sınıf ayırma):</i> Bütçeyi ve anahtar kelimeleri bulan kodlar <code>QueryAnalyzer</code> sınıfına, metin biçimlendirme <code>SearchText</code> sınıfına taşındı.</li>
-<li><i>Introduce Parameter Object (parametreleri bir nesnede toplama):</i> Sürekli birlikte gönderilen arama metni, katalog ve bütçe <code>SearchRequest</code> adında tek bir nesne oldu.</li>
-<li><i>Replace Conditional with Polymorphism (koşul yerine çok biçimlilik):</i> “Önce yapay zekâ, olmazsa kurallı arama” mantığı iki ayrı sınıfa ayrıldı: <code>AiSearchStrategy</code> (önce denenir) ve <code>KeywordSearchStrategy</code> (sonra denenir). İkisi de <code>ProductSearchStrategy</code> arayüzünü uygular.</li>
+<li>Extract Class (sınıf ayırma): Bütçeyi ve anahtar kelimeleri bulan kodlar <code>QueryAnalyzer</code> sınıfına, metin biçimlendirme <code>SearchText</code> sınıfına taşındı.</li>
+<li>Introduce Parameter Object (parametreleri bir nesnede toplama): Sürekli birlikte gönderilen arama metni, katalog ve bütçe <code>SearchRequest</code> adında tek bir nesne oldu.</li>
+<li>Replace Conditional with Polymorphism (koşul yerine çok biçimlilik): “Önce yapay zekâ, olmazsa kurallı arama” mantığı iki ayrı sınıfa ayrıldı: <code>AiSearchStrategy</code> (önce denenir) ve <code>KeywordSearchStrategy</code> (sonra denenir). İkisi de <code>ProductSearchStrategy</code> arayüzünü uygular.</li>
 </ol>
 <p><b>Ortaya çıkan desen:</b> Strategy. Servis stratejileri sırayla dener, ilk cevap veren kazanır.</p>
 <figure><img src="img/p7-arama-sonra.png" style="width:100%"><figcaption>Şekil 11. Yeniden düzenlemeden sonra: Strategy deseni.</figcaption></figure>
@@ -454,11 +456,11 @@ public SmartSearchResponse search(String query) {
 
 <h2>9. Kaynakça</h2>
 <div class="ref">
-<p>[1] E. Gamma, R. Helm, R. Johnson ve J. Vlissides, <i>Design Patterns: Elements of Reusable Object-Oriented Software</i>. Reading, MA, ABD: Addison-Wesley, 1994.</p>
-<p>[2] M. Fowler, <i>Patterns of Enterprise Application Architecture</i>. Boston, MA, ABD: Addison-Wesley, 2002.</p>
-<p>[3] M. Fowler, <i>Refactoring: Improving the Design of Existing Code</i>, 2. bs. Boston, MA, ABD: Addison-Wesley, 2018.</p>
-<p>[4] T. J. McCabe, “A complexity measure,” <i>IEEE Trans. Softw. Eng.</i>, c. SE-2, sy. 4, ss. 308–320, Ara. 1976.</p>
-<p>[5] Microsoft, “Code metrics values,” <i>Microsoft Learn</i>. [Çevrimiçi]. Erişim: https://learn.microsoft.com/visualstudio/code-quality/code-metrics-values</p>
+<p>[1] E. Gamma, R. Helm, R. Johnson ve J. Vlissides, Design Patterns: Elements of Reusable Object-Oriented Software. Reading, MA, ABD: Addison-Wesley, 1994.</p>
+<p>[2] M. Fowler, Patterns of Enterprise Application Architecture. Boston, MA, ABD: Addison-Wesley, 2002.</p>
+<p>[3] M. Fowler, Refactoring: Improving the Design of Existing Code, 2. bs. Boston, MA, ABD: Addison-Wesley, 2018.</p>
+<p>[4] T. J. McCabe, “A complexity measure,” IEEE Trans. Softw. Eng., c. SE-2, sy. 4, ss. 308–320, Ara. 1976.</p>
+<p>[5] Microsoft, “Code metrics values,” Microsoft Learn. [Çevrimiçi]. Erişim: https://learn.microsoft.com/visualstudio/code-quality/code-metrics-values</p>
 <p>[6] “Spring Boot Reference Documentation,” sürüm 3.5. [Çevrimiçi]. Erişim: https://docs.spring.io/spring-boot/</p>
 <p>[7] Google, “Gemini API documentation.” [Çevrimiçi]. Erişim: https://ai.google.dev/gemini-api/docs</p>
 </div>
@@ -478,8 +480,8 @@ public SmartSearchResponse search(String query) {
 <li>Bilgisayarda Java 21 kurulu olmalıdır (<code>java -version</code> ile kontrol edilir). Maven kurmak gerekmez.</li>
 <li>Proje indirilir: <code>git clone https://github.com/akkalekerem/akilli-e-ticaret-platformu.git</code></li>
 <li><b>Tek komutla çalıştırma:</b> Windows’ta proje klasöründeki <code>calistir.cmd</code> dosyasına çift tıklanır. macOS ve Linux’ta <code>./calistir.sh</code> çalıştırılır. Mağaza http://localhost:8080 adresinde açılır.</li>
-<li><b>IntelliJ IDEA ile:</b> <i>File → Open</i> ile proje klasöründeki <code>pom.xml</code> açılır. Önce <code>EcommerceApplication</code>, sonra <code>GatewayApplication</code> sınıfı <i>Run</i> ile çalıştırılır.</li>
-<li><b>Yapay zekâyı açmak (isteğe bağlı):</b> Google AI Studio’dan ücretsiz bir Gemini API anahtarı alınır. IntelliJ’de <i>Run → Edit Configurations → EcommerceApplication → Modify options → Environment variables</i> alanına <code>GEMINI_API_KEY=anahtarınız</code> yazılır. Anahtar hiçbir dosyaya kaydedilmez.</li>
+<li><b>IntelliJ IDEA ile:</b> File → Open ile proje klasöründeki <code>pom.xml</code> açılır. Önce <code>EcommerceApplication</code>, sonra <code>GatewayApplication</code> sınıfı Run ile çalıştırılır.</li>
+<li><b>Yapay zekâyı açmak (isteğe bağlı):</b> Google AI Studio’dan ücretsiz bir Gemini API anahtarı alınır. IntelliJ’de Run → Edit Configurations → EcommerceApplication → Modify options → Environment variables alanına <code>GEMINI_API_KEY=anahtarınız</code> yazılır. Anahtar hiçbir dosyaya kaydedilmez.</li>
 <li><b>Kontrol:</b> Asistan kutusunun sağ üstünde “Yapay zekâ açık: Gemini” yazmalıdır. Anahtar yoksa “Kurallı mod” yazar ve site yine çalışır.</li>
 <li><b>Testler:</b> <code>./mvnw test</code>. <b>Kod ölçümleri:</b> <code>tools/kod-metrikleri/olc.sh</code>.</li>
 </ol>
