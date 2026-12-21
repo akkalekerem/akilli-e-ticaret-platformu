@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>Akıllı E-Ticaret Platformu - Final Raporu</title>
 <style>
-  html { font-family: "Liberation Serif", "DejaVu Serif", serif; font-size: 10pt; line-height: 1.35; color: #111; }
+  html { font-family: "Liberation Serif", "DejaVu Serif", serif; font-size: 11pt; line-height: 1.4; color: #111; }
   body { margin: 0; }
-  h1, h2, h3 { font-family: "Inter", "Liberation Sans", sans-serif; color: #12324f; line-height: 1.2; }
-  h2 { font-size: 15pt; margin: 16pt 0 8pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #12324f; break-after: avoid; }
+  h1, h2, h3 { font-family: "Inter", "Liberation Sans", sans-serif; color: #111; line-height: 1.2; }
+  h2 { font-size: 15pt; margin: 16pt 0 8pt; break-after: avoid; }
   h3 { font-size: 12pt; margin: 12pt 0 5pt; break-after: avoid; }
   p { margin: 0 0 6pt; text-align: justify; }
   .section { break-before: page; }
@@ -16,21 +16,21 @@
   li { margin-bottom: 2pt; }
   table { border-collapse: collapse; width: 100%; margin: 3pt 0 6pt; font-size: 9pt; break-inside: avoid; }
   th, td { border: 0.6pt solid #8a99a8; padding: 2pt 5pt; vertical-align: top; text-align: left; }
-  th { background: #e6edf4; font-family: "Inter", sans-serif; font-weight: 600; }
+  th { background: #eeeeee; font-family: "Inter", sans-serif; font-weight: 600; }
   td.n, th.n { text-align: right; }
   caption { caption-side: top; text-align: left; font-size: 9.5pt; font-style: italic; margin-bottom: 2pt; }
   figure { margin: 6pt 0 10pt; text-align: center; break-inside: avoid; }
   figure img { max-width: 100%; border: 0.5pt solid #ccd; }
   figcaption { font-size: 9.5pt; font-style: italic; margin-top: 3pt; }
-  pre { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 7.8pt; line-height: 1.35; background: #f5f7fa; border-left: 2.5pt solid #12324f; padding: 5pt 7pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
+  pre { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 7.8pt; line-height: 1.35; background: #f6f6f6; border-left: 2.5pt solid #999; padding: 5pt 7pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
   code { font-family: "JetBrains Mono", monospace; font-size: 9pt; }
-  .meta { font-size: 9.5pt; background: #f3f6f9; padding: 4pt 7pt; margin: 0 0 6pt; }
+  .meta { font-size: 9.5pt; background: #f4f4f4; padding: 4pt 7pt; margin: 0 0 6pt; }
   .cover { height: 250mm; display: flex; flex-direction: column; text-align: center; font-family: "Inter", sans-serif; }
-  .cover .uni { font-size: 13pt; font-weight: 600; color: #12324f; margin-top: 6mm; line-height: 1.5; }
+  .cover .uni { font-size: 13pt; font-weight: 600; color: #111; margin-top: 6mm; line-height: 1.5; }
   .cover .course { font-size: 11pt; margin-top: 10mm; }
-  .cover .title { font-size: 26pt; font-weight: 800; color: #12324f; margin-top: 30mm; }
+  .cover .title { font-size: 26pt; font-weight: 800; color: #111; margin-top: 22mm; }
   .cover .sub { font-size: 13pt; margin-top: 4mm; color: #333; }
-  .cover .who { margin-top: 32mm; font-size: 12pt; line-height: 1.9; }
+  .cover .who { margin-top: 24mm; font-size: 12pt; line-height: 1.9; }
   .cover .repo { margin-top: 14mm; font-size: 10.5pt; }
   .cover .date { margin-top: auto; font-size: 11pt; }
   .toc div { display: flex; font-size: 10.5pt; }
@@ -43,6 +43,7 @@
 
 <!-- ============================== KAPAK ============================== -->
 <div class="cover">
+  <div class="logo"><img src="img/marmara-logo.png" style="width:32mm"></div>
   <div class="uni">T.C.<br>MARMARA ÜNİVERSİTESİ<br>FEN BİLİMLERİ ENSTİTÜSÜ<br>Bilgisayar Mühendisliği Anabilim Dalı</div>
   <div class="course">BLM7029 Tasarım Şablonları (Design Patterns)<br>2026-2027 Güz Dönemi, Dönem Projesi Final Raporu</div>
   <div class="title">Akıllı E-Ticaret Platformu</div>
@@ -67,13 +68,13 @@
   <div><span>1. Giriş ve Problem Tanımı</span><span>3</span></div>
   <div><span>2. Gereksinimler ve Değişim Senaryoları</span><span>3</span></div>
   <div><span>3. Mimari Tasarım</span><span>4</span></div>
-  <div><span>4. Desenlerin Kullanımı</span><span>4</span></div>
-  <div><span>5. Uygulama</span><span>11</span></div>
+  <div><span>4. Desenlerin Kullanımı</span><span>5</span></div>
+  <div><span>5. Uygulama</span><span>12</span></div>
   <div><span>6. Kalite Değerlendirmesi</span><span>12</span></div>
-  <div><span>7. Tartışma</span><span>14</span></div>
+  <div><span>7. Tartışma</span><span>15</span></div>
   <div><span>8. Sonuç ve Gelecek Çalışmalar</span><span>15</span></div>
-  <div><span>9. Kaynakça</span><span>15</span></div>
-  <div><span>Ekler (A: Ekran görüntüleri, B: Kurulum, C: Yapay zekâ kullanım beyanı, D: Demo videosu planı)</span><span>15</span></div>
+  <div><span>9. Kaynakça</span><span>16</span></div>
+  <div><span>Ekler (A: Ekran görüntüleri, B: Kurulum, C: Yapay zekâ kullanım beyanı)</span><span>16</span></div>
 </div>
 </div>
 
@@ -118,7 +119,7 @@
 <table>
 <tr><th style="width:5%">No</th><th style="width:30%">Değişiklik</th><th style="width:16%">Desen</th><th>Bugünkü tasarımda nasıl yapılır?</th></tr>
 <tr><td>S1</td><td>Yeni ödeme yöntemi (örneğin kapıda ödeme)</td><td>Strategy + Factory</td><td><code>PaymentStrategy</code> arayüzünü uygulayan yeni bir sınıf yazılır. Başka hiçbir sınıf değişmez.</td></tr>
-<tr><td>S2</td><td>Yeni öneri yöntemi</td><td>Strategy + Factory</td><td>Yeni bir <code>RecommendationStrategy</code> sınıfı yazılır. <b>Bu senaryo proje sırasında gerçekten yaşandı:</b> yapay zekâ önerisi, eski öneri sınıflarına dokunmadan eklendi.</td></tr>
+<tr><td>S2</td><td>Yeni öneri yöntemi</td><td>Strategy + Factory</td><td>Yeni bir <code>RecommendationStrategy</code> sınıfı yazılır. Bu senaryo proje sırasında gerçekten yaşandı: yapay zekâ önerisi, eski öneri sınıflarına dokunmadan eklendi.</td></tr>
 <tr><td>S3</td><td>Sipariş kuralının değişmesi veya yeni bir durum (örneğin “iade edildi”)</td><td>State</td><td>Yeni bir durum sınıfı yazılır. Bu sınıfta sadece o durumda yapılabilecek işlemler yer alır.</td></tr>
 <tr><td>S4</td><td>Siparişe yeni bir otomatik iş eklemek (SMS, puan kazanma)</td><td>Observer</td><td><code>OrderObserver</code> arayüzünü uygulayan yeni bir sınıf yazılır. Sipariş servisi değişmez.</td></tr>
 <tr><td>S5</td><td>Yapay zekâ servisini değiştirmek (Gemini yerine Claude)</td><td>Adapter + Factory</td><td>Bir ayar değiştirilir (<code>AI_PROVIDER</code>). Yeni bir servis için yeni bir adaptör sınıfı yazılır.</td></tr>
@@ -131,7 +132,7 @@
 <!-- ============================== 3. MİMARİ ============================== -->
 <div class="flow">
 <h2>3. Mimari Tasarım</h2>
-<p>Sistem iki uygulamadan oluşur (Şekil 1). <b>Gateway</b> (port 8080) tarayıcıya mağaza sayfalarını gönderir, <code>/api/</code> isteklerini iş servisine iletir, istekleri kaydeder ve veri değiştiren isteklerde API anahtarını kontrol eder. <b>ecommerce-service</b> (port 8081) asıl işi yapar ve katmanlıdır: Controller (REST adresleri) → Service (iş akışı) → pattern paketleri (desenler) → Repository → H2 veritabanı. Yapay zekâ servislerine sadece <code>ai</code> paketindeki adaptörlerle bağlanılır.</p>
+<p>Sistem iki uygulamadan oluşur (Şekil 1). Gateway (port 8080) tarayıcıya mağaza sayfalarını gönderir, <code>/api/</code> isteklerini iş servisine iletir, istekleri kaydeder ve veri değiştiren isteklerde API anahtarını kontrol eder. ecommerce-service (port 8081) asıl işi yapar ve katmanlıdır: Controller (REST adresleri) → Service (iş akışı) → pattern paketleri (desenler) → Repository → H2 veritabanı. Yapay zekâ servislerine sadece <code>ai</code> paketindeki adaptörlerle bağlanılır.</p>
 <figure><img src="../diagrams/1-mimari-diyagram.png" style="width:100%"><figcaption>Şekil 1. Bileşen diyagramı.</figcaption></figure>
 <table>
 <caption>Tablo 1. Kullanılan teknolojiler</caption>
@@ -159,7 +160,7 @@
 <li><i>switch/if-else:</i> En basit yoldur, ama her yeni yöntemde sipariş servisi değişir. Açık/Kapalı ilkesine uymaz.</li>
 <li><i>Template Method</i> (ortak bir üst sınıf): Ödeme yöntemlerinin ortak bir adım sırası yok, sadece sonuçları farklı. Bu yüzden kalıtım yerine arayüz kullanmak daha uygun bulundu.</li>
 </ul>
-<p>Not: Buradaki fabrika, GoF kitabındaki <i>Factory Method</i> deseni değil, daha basit bir <b>Simple Factory</b>’dir. Alt sınıfların nesne üretmesini gerektiren bir durum olmadığı için basit tutulmuştur.</p>
+<p>Not: Buradaki fabrika, GoF kitabındaki <i>Factory Method</i> deseni değil, daha basit bir Simple Factory’dir. Alt sınıfların nesne üretmesini gerektiren bir durum olmadığı için basit tutulmuştur.</p>
 <figure><img src="img/p1-strategy-odeme.png" style="width:100%"><figcaption>Şekil 2. Ödeme için Strategy ve Simple Factory sınıf diyagramı.</figcaption></figure>
 <table>
 <caption>Tablo 2. GoF rollerinin projedeki karşılığı (Strategy / Factory)</caption>
@@ -277,7 +278,7 @@ public void onOrderEvent(OrderEvent event) {
 <p class="meta"><b>Aile:</b> Yapısal (Adapter, Facade) · <b>Senaryo:</b> S5 · <b>Paket:</b> <code>ai</code></p>
 <p><b>Problem:</b> Gemini ve Claude servislerinin kullanımı birbirinden çok farklıdır. Gemini’ye doğrudan HTTP isteği gönderilir ve cevap JSON içinden okunur. Claude’a ise Anthropic’in Java kütüphanesi (SDK) ile bağlanılır. Uygulamanın geri kalanının bu farkları bilmemesi gerekir.</p>
 <p><b>Çözüm:</b> Uygulamanın kullandığı tek ve basit bir arayüz vardır: <code>LlmClient</code>. Bu arayüzün ana metodu <code>generateJson(...)</code>’dur: modele talimatı ve kullanıcının isteğini gönderir, JSON cevabı döndürür. <code>GeminiClient</code> ve <code>ClaudeClient</code> bu arayüzü kendi servislerine çeviren adaptörlerdir. <code>LlmClientFactory</code>, ayarlara ve hangi anahtarın tanımlı olduğuna bakarak doğru adaptörü seçer.</p>
-<p><code>AiAssistant</code> ise bir <b>Facade</b> görevi görür. Zaman aşımı, hata olunca 30 saniye bekleme, JSON cevabı okuma ve yapay zekânın açık olup olmadığı bilgisi bu sınıfta toplanmıştır. Arama ve öneri sınıfları sadece bu sınıfı kullanır.</p>
+<p><code>AiAssistant</code> ise bir Facade görevi görür. Zaman aşımı, hata olunca 30 saniye bekleme, JSON cevabı okuma ve yapay zekânın açık olup olmadığı bilgisi bu sınıfta toplanmıştır. Arama ve öneri sınıfları sadece bu sınıfı kullanır.</p>
 <p style="break-after:avoid"><b>Düşünülen diğer yollar:</b></p>
 <ul>
 <li><i>Spring AI gibi hazır bir kütüphane:</i> Servis değiştirmeyi kolaylaştırır, ama bu projede iki servisin kendine özgü ayarlarına (Gemini’nin düşünme seviyesi, Claude’un yapılandırılmış çıktısı) doğrudan erişmek gerekiyordu.</li>
@@ -335,7 +336,7 @@ public void onOrderEvent(OrderEvent event) {
 <li><b>Anahtarlar kodda yok:</b> API anahtarları sadece ortam değişkeninden okunur (<code>GEMINI_API_KEY</code>).</li>
 </ul>
 <h3>5.2 Çalıştırma</h3>
-<p>Bilgisayarda sadece Java 21 olmalıdır. Proje klasöründe Windows’ta <code>calistir.cmd</code>, macOS/Linux’ta <code>./calistir.sh</code> çalıştırılır. Mağaza <b>http://localhost:8080</b> adresinde açılır. Testler <code>./mvnw test</code> ile çalışır. Ayrıntılar Ek B’dedir.</p>
+<p>Bilgisayarda sadece Java 21 olmalıdır. Proje klasöründe Windows’ta <code>calistir.cmd</code>, macOS/Linux’ta <code>./calistir.sh</code> çalıştırılır. Mağaza http://localhost:8080 adresinde açılır. Testler <code>./mvnw test</code> ile çalışır. Ayrıntılar Ek B’dedir.</p>
 </div>
 
 <!-- ============================== 6. KALİTE ============================== -->
@@ -366,16 +367,16 @@ public void onOrderEvent(OrderEvent event) {
 <p><b>Yorum:</b> Bütün sınıfların bakım puanı 56’nın üzerinde, yani hepsi “iyi” grupta. Desenlerde kalıtım yerine arayüz kullanıldığı için kalıtım derinliği düşük. En karmaşık sınıf <code>GeminiClient</code>; dış servisle ilgili tüm zorluklar (model seçimi, yedek model, hata okuma) bilerek bu adaptörde toplandı.</p>
 
 <h3>6.3 Yeniden düzenleme (refactoring) örneği: Arama servisi</h3>
-<p><b>Sorun (code smell):</b> İlk ölçümde <code>SmartSearchService</code> projedeki en karmaşık servis çıktı: 199 satır, toplam karmaşıklık 49, en karmaşık metodu 14 ve 19 farklı sınıfa bağımlı. Sınıf bütçeyi anlama, yapay zekâ araması, kurallı arama ve metin biçimlendirme işlerinin hepsini tek başına yapıyordu. Fowler’ın kitabındaki [3] adlarıyla bu bir <b>Large Class</b> (fazla büyük sınıf) ve <b>Divergent Change</b> (farklı nedenlerle sürekli değişen sınıf) örneğidir. <code>searchWithRules</code> metodu da <b>Long Method</b> (fazla uzun metot) idi.</p>
+<p><b>Sorun (code smell):</b> İlk ölçümde <code>SmartSearchService</code> projedeki en karmaşık servis çıktı: 199 satır, toplam karmaşıklık 49, en karmaşık metodu 14 ve 19 farklı sınıfa bağımlı. Sınıf bütçeyi anlama, yapay zekâ araması, kurallı arama ve metin biçimlendirme işlerinin hepsini tek başına yapıyordu. Fowler’ın kitabındaki [3] adlarıyla bu bir Large Class (fazla büyük sınıf) ve Divergent Change (farklı nedenlerle sürekli değişen sınıf) örneğidir. <code>searchWithRules</code> metodu da Long Method (fazla uzun metot) idi.</p>
 <p style="break-after:avoid"><b>Yapılanlar:</b></p>
 <ol>
 <li><i>Extract Class (sınıf ayırma):</i> Bütçeyi ve anahtar kelimeleri bulan kodlar <code>QueryAnalyzer</code> sınıfına, metin biçimlendirme <code>SearchText</code> sınıfına taşındı.</li>
 <li><i>Introduce Parameter Object (parametreleri bir nesnede toplama):</i> Sürekli birlikte gönderilen arama metni, katalog ve bütçe <code>SearchRequest</code> adında tek bir nesne oldu.</li>
 <li><i>Replace Conditional with Polymorphism (koşul yerine çok biçimlilik):</i> “Önce yapay zekâ, olmazsa kurallı arama” mantığı iki ayrı sınıfa ayrıldı: <code>AiSearchStrategy</code> (önce denenir) ve <code>KeywordSearchStrategy</code> (sonra denenir). İkisi de <code>ProductSearchStrategy</code> arayüzünü uygular.</li>
 </ol>
-<p><b>Ortaya çıkan desen: Strategy.</b> Servis stratejileri sırayla dener, ilk cevap veren kazanır.</p>
+<p><b>Ortaya çıkan desen:</b> Strategy. Servis stratejileri sırayla dener, ilk cevap veren kazanır.</p>
 <figure><img src="img/p7-arama-sonra.png" style="width:100%"><figcaption>Şekil 11. Yeniden düzenlemeden sonra: Strategy deseni.</figcaption></figure>
-<pre><b>// ÖNCE: 199 satırlık sınıfın ana metodu</b>
+<pre>// ÖNCE: 199 satırlık sınıfın ana metodu
 public SmartSearchResponse search(String query) {
     String q = query.strip();
     List&lt;Product&gt; catalog = productRepository.findAll();
@@ -385,7 +386,7 @@ public SmartSearchResponse search(String query) {
 }
 // ... ve aynı sınıfta: searchWithAi, userPrompt, searchWithRules, parseBudget,
 //     keywords, SYNONYMS, words, matchesAny, overBudget, clip, money</pre>
-<pre><b>// SONRA: sınıfın tamamı 24 satır</b>
+<pre>// SONRA: sınıfın tamamı 24 satır
 public SmartSearchResponse search(String query) {
     String text = query.strip();
     BigDecimal budget = QueryAnalyzer.parseBudget(text).orElse(null);
@@ -413,7 +414,7 @@ public SmartSearchResponse search(String query) {
 <p><b>Not:</b> Projenin toplam karmaşıklığı azalmadı (424’ten 429’a çıktı). Çünkü kod silinmedi, sadece doğru sınıflara dağıtıldı. Ortalama bakım puanı da neredeyse aynı kaldı, çünkü bu puan metot başına hesaplanıyor ve taşınan metotların kendisi değişmedi. Asıl kazanç şunlardır: servisteki en karmaşık metot 14’ten 1’e, servisin bağımlılığı 19’dan 8’e indi ve yeni bir arama yöntemi artık var olan sınıflara dokunmadan eklenebiliyor (S8).</p>
 
 <h3>6.4 Testler</h3>
-<p>Projede <b>40 otomatik test</b> vardır ve hepsi geçmektedir. Test kapsamı JaCoCo aracıyla ölçülmüştür: kod satırlarının <b>%81,6</b>’sı (823/1009), <code>if</code> gibi dallanmaların <b>%69,2</b>’si (240/347) testler sırasında çalışmaktadır.</p>
+<p>Projede 40 otomatik test vardır ve hepsi geçmektedir. Test kapsamı JaCoCo aracıyla ölçülmüştür: kod satırlarının %81,6’sı (823/1009), <code>if</code> gibi dallanmaların %69,2’si (240/347) testler sırasında çalışmaktadır.</p>
 <table>
 <caption>Tablo 10. Test sınıfları</caption>
 <tr><th style="width:30%">Test sınıfı</th><th class="n" style="width:7%">Test</th><th>Neyi kontrol ediyor?</th></tr>
@@ -474,7 +475,7 @@ public SmartSearchResponse search(String query) {
 
 <h2>Ek B. Kurulum Adımları</h2>
 <ol>
-<li>Bilgisayarda <b>Java 21</b> kurulu olmalıdır (<code>java -version</code> ile kontrol edilir). Maven kurmak gerekmez.</li>
+<li>Bilgisayarda Java 21 kurulu olmalıdır (<code>java -version</code> ile kontrol edilir). Maven kurmak gerekmez.</li>
 <li>Proje indirilir: <code>git clone https://github.com/akkalekerem/akilli-e-ticaret-platformu.git</code></li>
 <li><b>Tek komutla çalıştırma:</b> Windows’ta proje klasöründeki <code>calistir.cmd</code> dosyasına çift tıklanır. macOS ve Linux’ta <code>./calistir.sh</code> çalıştırılır. Mağaza http://localhost:8080 adresinde açılır.</li>
 <li><b>IntelliJ IDEA ile:</b> <i>File → Open</i> ile proje klasöründeki <code>pom.xml</code> açılır. Önce <code>EcommerceApplication</code>, sonra <code>GatewayApplication</code> sınıfı <i>Run</i> ile çalıştırılır.</li>
@@ -493,16 +494,6 @@ public SmartSearchResponse search(String query) {
 <p class="small">Tasarım kararlarından, desenlerin seçiminden ve sonuçların doğruluğundan öğrenci sorumludur.</p>
 
 
-<h2>Ek D. Demo Videosu Planı (3–5 dakika)</h2>
-<table>
-<tr><th style="width:14%">Süre</th><th>Gösterilecek</th></tr>
-<tr><td>0:00–0:30</td><td>Projenin adı ve amacı. GitHub sayfası ve <code>calistir.cmd</code> ile tek komutla başlatma.</td></tr>
-<tr><td>0:30–1:30</td><td>Asistan: “okul ve oyun için bilgisayar” araması. “Gemini seçti” etiketi ve ürün açıklamaları. Anahtar olmadan kurallı aramayla kısa bir karşılaştırma (Adapter + Strategy).</td></tr>
-<tr><td>1:30–2:15</td><td>Ürün sayfası: yapay zekâ önerisi ve diğer öneri türleri (Strategy + Factory).</td></tr>
-<tr><td>2:15–3:15</td><td>Sepet, sipariş ve ödeme yöntemleri (kart limiti, PayPal komisyonu, havale indirimi). Siparişlerim sayfasında durum değişimi ve izin verilmeyen işlemin reddedilmesi (State). Bildirimler (Observer).</td></tr>
-<tr><td>3:15–4:15</td><td>IntelliJ’de <code>pattern</code> paketleri. Yeni bir ödeme yöntemi için sadece yeni bir sınıf gerektiğinin gösterilmesi. <code>./mvnw test</code> ile 40 testin çalışması.</td></tr>
-<tr><td>4:15–4:45</td><td>Ölçüm tablosu ve arama servisinin yeniden düzenlenmesi (199 satırdan 24 satıra).</td></tr>
-</table>
 </div>
 
 </body>
